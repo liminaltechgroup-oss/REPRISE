@@ -30,7 +30,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from playout.scheduler import ConfigError, _parse_yaml, _read_text, load_settings  # noqa: E402
+from playout.scheduler import ConfigError, _closed_folder, _parse_yaml, _read_text, load_settings  # noqa: E402
 
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".mkv", ".m4v", ".webm", ".mxf"}
 
@@ -228,11 +228,13 @@ LENGTH_TOLERANCE_S = 2.0     # how far the prepared file may differ from the len
 
 def normalize(source: Path, target: Path, fmt: dict, cut: tuple | None, force: bool,
               accept_length: bool = False) -> float:
-    if not source.is_file():
+    if not os.path.isfile(source):
+        if _closed_folder(source):
+            raise PrepError(f"master cannot be seen: this user may not enter a folder on the way to {source}")
         raise PrepError(f"master not found: {source}")
     if source.resolve() == target.resolve():
         raise PrepError("the library file would overwrite the master; refusing")
-    if target.exists() and not force:
+    if os.path.exists(target) and not force:
         raise PrepError(f"{target} already exists; use --force to rebuild it")
     streams = probe_streams(source)
     for needed in ("video", "audio"):
@@ -288,13 +290,13 @@ def normalize(source: Path, target: Path, fmt: dict, cut: tuple | None, force: b
         duration = probe_duration(partial)
         os.replace(partial, target)       # appears in the library only when complete
     finally:
-        if partial.exists():
+        if os.path.exists(partial):
             partial.unlink()
     return duration
 
 
 def catalog_ids_and_files(catalog_path: Path) -> tuple[set, set]:
-    if not catalog_path.exists():
+    if not os.path.exists(catalog_path):
         return set(), set()
     entries = _parse_yaml(_read_text(catalog_path), catalog_path) or []
     if not isinstance(entries, list):
@@ -308,7 +310,7 @@ def append_entry(catalog_path: Path, entry: dict) -> None:
     """Append one entry as text, so hand edits and comments in the file survive."""
     block = yaml.safe_dump([entry], sort_keys=False, allow_unicode=True, default_flow_style=None)
     catalog_path.parent.mkdir(parents=True, exist_ok=True)
-    existing = catalog_path.read_text(encoding="utf-8") if catalog_path.exists() else ""
+    existing = catalog_path.read_text(encoding="utf-8") if os.path.exists(catalog_path) else ""
     separator = "" if existing == "" or existing.endswith("\n") else "\n"
     with open(catalog_path, "a", encoding="utf-8") as handle:
         handle.write(separator + block)
@@ -398,9 +400,13 @@ def cmd_catalog(args) -> int:
     settings = load_settings(args.config)
     ids, files = catalog_ids_and_files(settings.catalog_path)
     added = 0
-    if not settings.library_root.is_dir():
+    if not os.path.isdir(settings.library_root):
         raise PrepError(f"library folder not found: {settings.library_root}")
-    for path in sorted(settings.library_root.iterdir()):
+    try:
+        names = sorted(settings.library_root.iterdir())
+    except OSError as exc:
+        raise PrepError(f"the library folder cannot be read by this user: {exc}") from None
+    for path in names:
         if path.suffix.lower() not in VIDEO_EXTENSIONS or path.name in files:
             continue
         episode_id = slug(path.stem)
@@ -443,7 +449,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.run(args)
-    except (PrepError, ConfigError) as exc:
+    except (PrepError, ConfigError, OSError) as exc:     # OSError: a folder or file this user may not use
         print(f"prep: error: {exc}", file=sys.stderr)
         return 2
 

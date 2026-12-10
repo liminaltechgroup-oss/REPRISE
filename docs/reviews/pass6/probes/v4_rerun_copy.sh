@@ -11,7 +11,7 @@
 set -u
 ROOT="$(pwd)"
 T="$ROOT/docs/reviews/pass6/scratch/v4.$$"
-mkdir -p "$T/lib"
+mkdir -p "$T/lib" || exit 1
 printf 'x' > "$T/lib/e1.mp4"
 cleanup() {
   docker run --rm --user 0 --entrypoint sh -v "$T":/t playout -c "chown -R $(id -u):$(id -g) /t" >/dev/null 2>&1

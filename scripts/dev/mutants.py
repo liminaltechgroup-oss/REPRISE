@@ -58,7 +58,7 @@ MUTANTS = [
     ("heartbeat ignores aired reports", S, "last_activity = max(max(picked, aired or picked) for picked, aired, _dur in rows)", "last_activity = max(picked for picked, aired, _dur in rows)"),
     ("heartbeat uses the shorter episode", S, "return last_activity + max(duration for _p, _a, duration in rows)", "return last_activity + min(duration for _p, _a, duration in rows)"),
     # --- scheduler: last-good catalog and station check
-    ("no fallback to the last good catalog", S, "        if not good.is_file():\n            raise\n", "        raise\n"),
+    ("no fallback to the last good catalog", S, "        if not os.path.isfile(good):\n            raise\n", "        raise\n"),
     ("last good copy never saved", S, "            os.replace(partial, good)", "            pass"),
     ("station check accepts no playable file", S, "    if not playable:\n        raise ConfigError(f\"none of the", "    if False:\n        raise ConfigError(f\"none of the"),
     ("station check uses the last good copy", S, "    episodes = load_catalog(settings.catalog_path)          # strict: no last-good fallback here", "    episodes = load_catalog_or_last_good(settings, lambda m: None)"),
@@ -95,8 +95,8 @@ MUTANTS = [
     ("prep: broken catalog gives a traceback", P, "    entries = _parse_yaml(_read_text(catalog_path), catalog_path) or []", "    entries = yaml.safe_load(open(catalog_path)) or []"),
     ("prep: non-mapping format accepted", P, "    if chosen is not None and not isinstance(chosen, dict):", "    if False:"),
     ("prep: master may be overwritten", P, "    if source.resolve() == target.resolve():", "    if False:"),
-    ("prep: force not required", P, "    if target.exists() and not force:", "    if False:"),
-    ("prep: partial file left behind", P, "    finally:\n        if partial.exists():\n            partial.unlink()", "    finally:\n        pass"),
+    ("prep: force not required", P, "    if os.path.exists(target) and not force:", "    if False:"),
+    ("prep: partial file left behind", P, "    finally:\n        if os.path.exists(partial):\n            partial.unlink()", "    finally:\n        pass"),
     ("prep: silent master accepted", P, "        if needed not in streams:", "        if False:"),
     ("prep: cut applied to picture only", P, "    stream(\"0:a:0\", \"atrim\", \"asetpts\", \"a\", \"v=0:a=1\", audio, \"aout\")", "    parts.append(f\"[0:a:0]{audio}[aout]\")"),
     ("prep: cut keeps the removed stretch", P, "    return ([(0, start)] if start > 0 else []) + [(end, None)]", "    return ([(0, start)] if start > 0 else []) + [(start, None)]"),
@@ -265,6 +265,14 @@ MUTANTS = [
     ('links are looked up with Path.is_symlink', S, '        if os.path.islink(entry):', '        if entry.is_symlink():'),
     ('the standby clip is looked up with Path.is_file', S, '    if not os.path.isfile(standby):', '    if not standby.is_file():'),
     ('alerts go out with urllib\'s own User-Agent', W, '"User-Agent": ALERT_USER_AGENT', '"X-Sender": ALERT_USER_AGENT'),
+    # --- added after the second re-reads
+    ('an alert answered by a redirect counts as delivered', W, 'urllib.request.build_opener(_NoRedirect).open(request, timeout=15)', 'urllib.request.urlopen(request, timeout=15)'),
+    ('a standby clip in a closed folder is called missing', S, '        if _closed_folder(standby):', '        if False:'),
+    ('the watchdog reads a closed state folder as no history', W, '        return HEARTBEAT_UNKNOWN if _closed_folder(history_path) else None', '        return None'),
+    ('the watchdog tests the history with Path.exists', W, '    if not os.path.exists(history_path):\n        return HEARTBEAT_UNKNOWN', '    if not history_path.exists():\n        return HEARTBEAT_UNKNOWN'),
+    ('prep: a master in a closed folder is called missing', P, '        if _closed_folder(source):', '        if False:'),
+    ('prep: a file it may not write ends in a traceback', P, '    except (PrepError, ConfigError, OSError) as exc:', '    except (PrepError, ConfigError) as exc:'),
+    ('prep: the master is tested with Path.is_file', P, '    if not os.path.isfile(source):', '    if not source.is_file():'),
 ]
 
 

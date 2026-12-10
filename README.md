@@ -135,17 +135,15 @@ below from this repository's folder.
    ```
    bash scripts/run.sh ~/station
    export ALERT_WEBHOOK='your webhook address'
+   python3 -c 'import sys; sys.path.insert(0, "."); from playout import watchdog; watchdog.send_alert(sys.argv[1], "test")' "${ALERT_WEBHOOK:?set ALERT_WEBHOOK first}"
    python3 playout/watchdog.py --config ~/station/config.yaml
    ```
    `ALERT_WEBHOOK` is where alerts and the daily report go: a webhook that accepts a JSON body
    `{"content": "..."}`, as Discord's webhooks do. Without it they are only printed in the watchdog's
-   own output, and nobody is told. Alerts have been delivered only to a local test receiver so far,
-   never to a real Discord channel, so send yourself one first:
-   ```
-   python3 -c 'import sys; sys.path.insert(0, "."); from playout import watchdog; watchdog.send_alert(sys.argv[1], "test")' "$ALERT_WEBHOOK"
-   ```
-   It prints a line ending in `watchdog: ALERT: test`. A second line saying the alert was not
-   delivered means it did not go out, and says why.
+   own output, and nobody is told. The third line sends a test alert. The word test arriving in your
+   channel is the only proof that alerts reach you; if it was not delivered, the line also prints
+   why. Alerts have been delivered only to a local test receiver so far, never to a real Discord
+   channel. The watchdog then keeps that terminal; run it in the same terminal as the `export`.
    Run `run.sh` and the watchdog as the same user, so both can write the history file.
    `run.sh` refuses to start when the stream address or key is empty, when the station fails its
    check, when the engine's container cannot use the station, or when the engine can read none of

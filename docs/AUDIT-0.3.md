@@ -1,9 +1,9 @@
-# REPRISE 0.3.1 - Seven Independent Reviews, Two Documentation Audits and Their Re-reads, Fix Record and Evidence
+# REPRISE 0.3.1 - Seven Independent Reviews, Two Documentation Audits and Four Re-reads, Fix Record and Evidence
 
 - REPRISE was developed under the working name Playout; the engine and its files still carry that name. Commit names
   in this document and in docs/reviews/ refer to the development history. The public repository starts at
   REPRISE 0.3 with the code of the last of them and differs from it in names and documents only. REPRISE 0.3.1 adds the fixes of the two documentation audits
-  and of the two re-reads that checked them (section 9); three of them change code (Z3, Z15, Z22).
+  and of the four re-reads that checked them (section 9); six of them change code (Z3, Z15, Z22, Z24 to Z26).
 - Date: 2026-12-10. Scope: version 0.3.1. The evidence in section 1 was measured on commit @COMMIT@; the
   commits after it change documents only.
 - Verdict: seven independent reviewers read this code cold, one after another. They found 15, then 7, then
@@ -19,7 +19,9 @@
   in the README, one a check that did not do what the README said. Two fresh re-reads of those fixes found
   10 and 8 more, among them reproduction scripts that could write outside their folder and alerts that
   Discord would have refused; following one of them, the author found that a library file in a folder the
-  engine may not enter stopped every pick on the engine's own Python (Z22). All are fixed in 0.3.1.
+  engine may not enter stopped every pick on the engine's own Python (Z22). Two more re-reads of those
+  fixes found 8 and 10, none HIGH: a test command for alerts that could look successful when nothing was
+  sent, and smaller faults of the same kind as Z22. All are fixed in 0.3.1.
 - What that does not mean: this document has itself claimed more than was true in every earlier version
   (R9, T10, U8, V5, X4, Y1, Y2, and section 9); read its claims as claims. And this code has never streamed to YouTube,
   never prepared a real episode, and never run for days (section 12). Treat it as a well-tested prototype.
@@ -51,7 +53,8 @@ Host: Ubuntu 26.04.1, Python 3.14.4, ffmpeg 8.0.1, Docker 29.1.3. Engine image: 
 Earlier versions for comparison: 0.1 had 38 tests and 36 mutants; 0.2 had 91 and 79; the third pass
 (commit b60c198) had 104 and 95; the code the second reviewer read (bcf444e) had 146 and 147; the code
 the third reviewer read (dac4695) had 168 and 168; the code the fourth read (affe0cd) had 191 and 190; the code the fifth read (9867a29) had 207 and 210; the code the sixth read (58c0c10) had 216 and 219; the code the seventh read (ca5a029) had 226 and 228; 0.3 as published (8c8bc19) had 227 and 229; 0.3.1 as
-the re-readers read it (3a74f85 of the public history) had 228 and 230.
+first fixed, which the re-readers read (the public history's second commit, 9cc8707; Z23), had 228 and 230; its third
+commit (b7e66e9), which the last re-readers read, had 232 and 236.
 
 ## 2. The first independent review: 15 findings
 
@@ -221,13 +224,14 @@ early airing in any of them, and no crash. Its probes are in docs/reviews/pass7/
 | Y2 | LOW | "One [early airing] at most per spell (on a library longer than its window)" is false for a library only a little longer than its window: the spell's first 5 failed picks are ordinary picks, rest a full window and use up the few rested episodes, and then two early airings can follow (12 episodes with a 10-hour window, 100 with 96 hours). The code before the sixth round did the same. The spell sweep only covers windows of 40 to 56 percent of the library. | There before; the claim was this round's. | Stated as it is: one at most when the window is at most about 60 percent of the library (the README's rule of thumb); with a window close to the library's length, two can. The sweep's VERIFIED is limited to its libraries. | Its probe: 2 for 12/10 h, 24/20 h, 100/96 h; 1 for 100/90 h and 60/50 h. |
 | Y3 | LOW | The rule that the episode handed out last is never handed out next matches by file as well as by id, but no test reached the file half: matching by id only passed every test. | Introduced (new code, test gap). | A test in which the file just handed out is renamed before the next pick; the mutant is in the list. | X2LastFileNotHandedOutNextTests (2 tests). Mutant caught. |
 
-## 9. After publishing: two documentation audits (23 and 17 findings) and two re-reads (10 and 8)
+## 9. After publishing: two documentation audits (23 and 17 findings) and four re-reads (10, 8, 8 and 10)
 
 After 0.3 was published, two fresh auditors, one on each of two different models and neither seeing the
 other's work, checked every statement in README.md, the templates, this document and docs/reviews/README.md
 against the code. A ran every command in the README that needs no stream key or YouTube; B, without Docker,
 every one that needs no Docker either. Most findings overlap; they are merged here. "A" and "B" give each
-auditor's own ID. Fixed in 0.3.1.
+auditor's own ID. Fixed in 0.3.1. The audits' and re-reads' own reports are not published (they name the
+machine and its local paths); their IDs are given so that each row can be matched to them.
 
 | ID | Sev | What was wrong | Found as | What changed |
 |---|---|---|---|---|
@@ -244,9 +248,9 @@ auditor's own ID. Fixed in 0.3.1.
 | Z11 | MEDIUM | `fix-clock` "shows the entries dated in the future": it says how many and the newest one's date. | A D6, B D9 | Corrected. |
 | Z12 | LOW | Smaller facts: ids must start with a letter or digit; "within a frame" is 0.04 s; alerts carry the error on one line, up to 300 characters; the scheduler's command list left out `fix-clock`; `.env`'s OVERLAY and VIDEO_KBPS were never explained, nor that the stream is always 1080p30 whatever `format:` says; the station "outside this repository" while every example put it inside, with no command to create it; the systemd example's path assumed a folder named playout; "Fallback pick" was defined too narrowly; a V1 test count; the build plan named in R13 is not in the repository; AUDIT-0.1 and AUDIT-0.2 did not say on their face that they are history; .gitignore named development files the repository does not have. | A D9, D11 to D17, D20 to D23; B D10, D11, D13 to D17 | Each corrected in place. |
 
-Two more fresh readers, again one on each model, then re-read 0.3.1 as first fixed (commit 3a74f85 of the
-public history) against those 40 findings, without Docker. They judged 36 and 37 of the 40 fixed and the rest
-partly fixed (completed below as Z13, Z14 and Z19), and found 10 and 8 new faults, most of them brought in by
+Two more fresh readers, again one on each model, then re-read 0.3.1 as first fixed (the public history's second
+commit, 9cc8707; Z23) against those 40 findings, without Docker. They judged 36 and 37 of the 40 fixed and the rest
+partly fixed (completed below as Z13, Z14, Z19 and Z20), and found 10 and 8 new faults, most of them brought in by
 the fixes. Following one of them (Z22), the author found a defect in code. "C" (the same model as A) and "D"
 (as B) give each reader's own ID. Fixed in 0.3.1.
 
@@ -260,8 +264,23 @@ the fixes. Following one of them (Z22), the author found a defect in code. "C" (
 | Z18 | LOW | That test could not tell a warning from a refusal: its station's other files were not media, so the command refused (exit 4) and the test only asked for "not 0". A change that made one missing file refuse the whole start passed all tests. | D E3 | The test uses real clips and asks for exit 2 and "2 of 3 can be read"; a mutant for that change. |
 | Z19 | LOW | The `all_checks.sh` run time did not add up: 116 minutes with 83 of them the mutation check, but about 20 without it. | C E6, D E4 | All three numbers come from one measured run (section 1). |
 | Z20 | LOW | The README said picks become tries when each comes "sooner than the shortest of them could have played"; the rule is within three quarters of the shortest one's length. | C E7, D E8 | Corrected, and in two comments in the code and the U2 row above. |
-| Z21 | LOW | Smaller statements in this document: Z12 credited a README fix (the YouTube row) to audit findings that do not contain it (now W11); "All are fixed in 0.3.1" was written before these re-reads; Z1 said two shell scripts exited 0 where at least seven did; this section said both auditors ran the Docker commands. | C E8, C E10, D E6, D E7 | Each corrected in place. |
+| Z21 | LOW | Smaller statements in this document: Z12 credited a README fix (the YouTube row) to audit findings that do not contain it (now W20); "All are fixed in 0.3.1" was written before these re-reads; Z1 said two shell scripts exited 0 where at least seven did; this section said both auditors ran the Docker commands. | C E8, C E10, D E6, D E7 | Each corrected in place. |
 | Z22 | HIGH | `check --durations` called a file in a folder this user may not enter "missing" and advised preparing it again (C E5, LOW). Checking that, the author found worse: before Python 3.14, Python's own file test raises an error for such a file instead of answering no. On Python 3.10 to 3.13, which includes the engine image's 3.13, one library file in such a folder made every pick stop with a Python error, so only the standby clip aired, and `check` stopped with the same error instead of naming the file. The README says such a file is skipped. | C E5; the author | Code: the scheduler tests library files, links and the standby clip in a way that answers no on every Python version, and names a file in a closed folder as such. Tests: the real case (as a non-root user, in the engine image too), and Python 3.10 to 3.13's behavior imitated so that it runs on any version and as root; a mutant for each of the three file tests and one for the naming. VERIFIED before and after: in the engine image, `check`, `check --durations` and `next` stopped with PermissionError on 0.3.1 as first fixed, and now name or skip the file. |
+| Z23 | MEDIUM | Z5 and Z16 changed the current text only. The real example title stayed in version 0.3 as published, and in the first fix's notes that pointed at it, in the public history. | The author, after C E9; the owner's ruling | The public history was rewritten. In every version the example is the made-up title, the test data's topic is neutral, and the notes say only that an example title was replaced (the re-readers read the first fix as commit 3a74f85, which differed from 9cc8707 in those two notes only). Each commit keeps its message, author and date; v0.3 names the rewritten first commit; the public repository was replaced, so the earlier commits are not in it. The evidence in section 1 was measured on the rewritten history. |
+
+Two more fresh readers, one on each model, then re-read the fixes above (the third 0.3.1 commit, as cd1534f
+before the history was rewritten: the same files as b7e66e9), without Docker. Both judged the code changes
+correct ("the first round whose fixes I could not break"), and Z22 held on Python 3.10 to 3.12 and 3.14 in
+every shape they built. They found 8 and 10 new faults, none HIGH. "E" (the same model as A) and "F" (as B)
+give each reader's own ID. Fixed in 0.3.1.
+
+| ID | Sev | What was wrong | Found as | What changed |
+|---|---|---|---|---|
+| Z24 | MEDIUM | The README's test alert could look like a success when nothing was sent. With `ALERT_WEBHOOK` empty (likely: the watchdog command above it held the terminal, so the test was typed in a new one), it printed the same single line as a delivered alert. An address answering with a redirect looked delivered too: Python followed it as a GET, without the message. | E F1, F F1 | The test line comes before the watchdog, in the same terminal, and refuses an empty variable; the README says the message arriving is the only proof. Code: an alert answered by a redirect is reported as not delivered and not followed (a test with a local receiver, a mutant). |
+| Z25 | LOW | Z22's fault was left in prep and the watchdog, and in the scheduler's copy of the last good catalog: on Python 3.10 to 3.13 a folder the user may not enter ended `prep.py add` or `catalog` in a Python traceback, and stopped each watchdog check early; on 3.14 the watchdog read such a state folder as "no history yet". | E F2, F F2, F F3 | No program uses pathlib's file tests any more (a test reads the three programs and fails on any). The watchdog treats a state folder it may not enter as unreadable, not as empty (a test, mutants). |
+| Z26 | LOW | Wrong messages beside Z22: a standby clip in a folder the user may not enter was called "missing"; prep called such a master "not found", and any other file or folder it could not use ended in a traceback. | E F3, F F4 | Each is named as what it is, and prep turns any such error into its own one-line error (tests, mutants). |
+| Z27 | LOW | The test that imitates Python 3.10 to 3.13 looked at every folder name on the path, so it failed when the temporary folder lay under a folder named `media` or `closed`. | F F5 | It looks only below the test's own station. |
+| Z28 | LOW | Smaller statements: Z13 said four probes copy the repository (five do) and that all 14 stop if they cannot make their folder (three did not); a section 10 row reused the ID W11; this section cited reports the repository does not hold without saying so, and left Z20 out of the completed partial fixes; the new test file named a row that did not exist; two commit names would not survive the history rewrite (Z23). | E F4 to E F8, F F6 to F F10 | Each corrected in place; the three probes now stop too. |
 
 ## 10. Found by the author while fixing
 
@@ -277,7 +296,7 @@ the fixes. Following one of them (Z22), the author found a defect in code. "C" (
 | W8 | LOW | Working out the latest start of a pick with a lost report read every later history row. | First fix: stop at the first later report. That was still slow for a long run of picks that never aired, which a station of unreadable files produces in a day (T2). Final fix: history is read in one pass. |
 | W9 | LOW | A watchdog whose own checks failed every time only wrote to its log. | FIXED: after 3 failures in a row it alerts, repeats hourly, and says when it can check again. |
 | W10 | LOW | The first full run after the second-review fixes left 2 of 167 mutants alive. One showed a real gap: the list of recent airings was kept by id, so a renamed file lost the count rule and the never-twice-in-a-row rule (the time rule still held it). The other showed that only an absolute link was tested for leading outside the station. | FIXED: the list follows the file, with a test decided for every seed instead of by one draw (RenamedFileTests); a relative link is tested too. The run in section 1 is the one after this. |
-| W11 | LOW | While fixing the documentation audits: the README's YouTube row said "one restart, then an alert"; both happen at the third check in which YouTube reports the broadcast not live. | FIXED in the README (Z21). |
+| W20 | LOW | While fixing the documentation audits: the README's YouTube row said "one restart, then an alert"; both happen at the third check in which YouTube reports the broadcast not live. | FIXED in the README (Z21). |
 
 ## 11. The third pass (commit b60c198), recorded here because it had no document
 
@@ -413,7 +432,9 @@ Other limits:
    public documentation against the code, running what could be run (section 9). Every finding was fixed.
 13. Two more fresh instances, one on each model, re-read those fixes cold (section 9). Every finding was
    fixed, and the code defect one of them led to (Z22).
-14. Every proof was then run once, from scratch, on the commit named at the top of this document.
+14. Two more fresh instances, one on each model, re-read the fixes of step 13 (section 9). Every finding
+   was fixed.
+15. Every proof was then run once, from scratch, on the commit named at the top of this document.
 
 ## Words used here
 

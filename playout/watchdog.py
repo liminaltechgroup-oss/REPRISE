@@ -36,12 +36,13 @@ import sqlite3
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from playout.scheduler import ConfigError, History, can_pick, check_station, load_settings  # noqa: E402
+from playout.scheduler import ConfigError, History, _closed_folder, can_pick, check_station, load_settings  # noqa: E402
 
 OK, START, RESTART, CONFIG, ERROR = "ok", "start", "restart", "config", "error"
 ALERT_AFTER_FAILURES = 3
@@ -363,6 +364,13 @@ def docker_restart_count(name: str) -> int | None:
         return None
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """An alert answered with a redirect was not delivered: urllib would follow it as a GET, without the message."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def send_alert(webhook: str, message: str) -> None:
     log(f"ALERT: {message}")
     if not webhook:
@@ -375,10 +383,12 @@ def send_alert(webhook: str, message: str) -> None:
     request = urllib.request.Request(webhook, data=body, headers={"Content-Type": "application/json",
                                                                   "User-Agent": ALERT_USER_AGENT})
     try:
-        with urllib.request.urlopen(request, timeout=15):
+        with urllib.request.build_opener(_NoRedirect).open(request, timeout=15):
             pass
     except Exception as exc:  # an alert that cannot be sent must not stop the watchdog
         log(f"alert could not be delivered: {exc}")
+        if isinstance(exc, urllib.error.HTTPError):
+            exc.close()                  # an HTTP error answer holds the connection open until closed
 
 
 def fetch_json(url: str) -> dict:
@@ -396,7 +406,7 @@ def station_problem(config: Path) -> str | None:
 
 def airing_stall(history_path: Path) -> tuple[int, float | None, float | None]:
     """History.airing_stall(), or (0, None, None) when the history cannot be read."""
-    if not history_path.exists():
+    if not os.path.exists(history_path):
         return 0, None, None
     try:
         history = History(history_path)
@@ -410,8 +420,8 @@ def airing_stall(history_path: Path) -> tuple[int, float | None, float | None]:
 
 def heartbeat(history_path: Path) -> float | None:
     """Expected-by time from the history file. None: no history yet. HEARTBEAT_UNKNOWN: unreadable."""
-    if not history_path.exists():
-        return None
+    if not os.path.exists(history_path):
+        return HEARTBEAT_UNKNOWN if _closed_folder(history_path) else None     # a closed folder is not "no history"
     try:
         history = History(history_path)
         try:

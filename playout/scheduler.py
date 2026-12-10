@@ -287,12 +287,12 @@ def load_catalog_or_last_good(settings: Settings, warn) -> list[Episode]:
         text = _read_text(settings.catalog_path)
         episodes = parse_catalog(_parse_yaml(text, settings.catalog_path))
     except ConfigError as exc:
-        if not good.is_file():
+        if not os.path.isfile(good):
             raise
         warn(f"catalog error, using the last good copy ({good}): {exc}")
         return load_catalog(good)
     try:
-        if not good.is_file() or good.read_text(encoding="utf-8") != text:
+        if not os.path.isfile(good) or good.read_text(encoding="utf-8") != text:
             good.parent.mkdir(parents=True, exist_ok=True)
             partial = good.with_name(f"{good.name}.{os.getpid()}.partial")
             partial.write_text(text, encoding="utf-8")
@@ -892,6 +892,9 @@ def check_station(config_path: Path, now: float | None = None) -> str:
                           f"{settings.library_root} (missing, or not readable by this user)")
     standby = station / "media" / "standby.mp4"
     if not os.path.isfile(standby):
+        if _closed_folder(standby):
+            raise ConfigError(f"standby clip cannot be seen: this user may not enter a folder on the way to "
+                              f"{standby} (check the folders' owner and permissions)")
         raise ConfigError(f"standby clip missing: {standby}")
     try:
         history = History(settings.history_path)

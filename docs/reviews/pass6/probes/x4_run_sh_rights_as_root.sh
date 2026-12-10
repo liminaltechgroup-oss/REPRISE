@@ -13,7 +13,7 @@ ROOT="$(pwd)"
 CODE="$ROOT"
 T="$ROOT/docs/reviews/pass6/scratch/x4.$$"
 STATION="$T/station"
-mkdir -p "$STATION/state" "$STATION/library" "$STATION/media"
+mkdir -p "$STATION/state" "$STATION/library" "$STATION/media" || exit 1
 cp demo/config.yaml demo/catalog.yaml "$STATION/"
 cp demo/media/standby.mp4 "$STATION/media/"
 cp demo/library/*.mp4 "$STATION/library/"
