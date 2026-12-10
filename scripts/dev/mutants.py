@@ -3,7 +3,9 @@
 
 A mutant that SURVIVES marks behavior no test is watching. A mutant that cannot be
 applied means this list has fallen behind the code and must be updated.
-Run from anywhere: python3 scripts/dev/mutants.py     (needs ffmpeg for the prep mutants)
+Run from anywhere: python3 scripts/dev/mutants.py [--list] [--only TEXT]     (needs ffmpeg for the prep mutants)
+  --list       count the mutants and name any that no longer apply; run none
+  --only TEXT  run only the mutants whose label contains TEXT
 """
 import shutil
 import subprocess
@@ -275,13 +277,21 @@ MUTANTS = [
     ('prep: the master is tested with Path.is_file', P, '    if not os.path.isfile(source):', '    if not source.is_file():'),
     # --- added after the final checks
     ('a standby clip this user may not read passes the check', S, '    if not os.access(standby, os.R_OK):', '    if False:'),
-    ('prep: encodes before finding the library folder closed', P, '    if not os.access(target.parent, os.W_OK | os.X_OK):', '    if False:'),
+    ('prep: measures and encodes before finding the library folder closed', P, '    if not os.access(target.parent, os.W_OK | os.X_OK):', '    if False:'),
     ('the watchdog accepts a report hour past 23', W, '    if report_hour != int(report_hour) or report_hour > 23:', '    if False:'),
+    ('the watchdog accepts nan and inf as settings', W, '    if not math.isfinite(value):', '    if False:'),
+    ('the watchdog starts with an alert address that is not one', W, '    if webhook and not webhook.startswith(("https://", "http://")):', '    if False:'),
+    ('the watchdog starts with half of the YouTube settings', W, '    if bool(api_key) != bool(video_id):', '    if False:'),
+    ('prep: encodes before finding the catalog closed', P, '    if not os.access(catalog if os.path.exists(catalog) else catalog.parent, os.W_OK):', '    if False:'),
 ]
 
 
 def main() -> int:
     killed, survived, broken = 0, [], []
+    args = sys.argv[1:]
+    if args not in ([], ["--list"]) and not (len(args) == 2 and args[0] == "--only"):
+        print("usage: mutants.py [--list] [--only TEXT]", file=sys.stderr)
+        return 2
     if "--list" in sys.argv:
         stale = [label for label, rel, old, _new in MUTANTS
                  if (ROOT / rel).read_text(encoding="utf-8").count(old) != 1]

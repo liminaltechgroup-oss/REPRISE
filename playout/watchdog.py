@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import sqlite3
 import subprocess
@@ -323,6 +324,8 @@ def _env_number(name: str, default: float, minimum: float = 0.0, strict: bool = 
         value = float(raw) if raw else default
     except ValueError:
         raise ConfigError(f"{name} must be a number, got {raw!r}") from None
+    if not math.isfinite(value):
+        raise ConfigError(f"{name} must be a finite number, got {raw!r}")
     if value < minimum or (strict and value == minimum):
         raise ConfigError(f"{name} is out of range: {raw!r}")
     return value
@@ -449,7 +452,11 @@ def run(config: Path, once: bool) -> int:
     if report_hour != int(report_hour) or report_hour > 23:
         raise ConfigError("REPORT_HOUR must be a whole hour from 0 to 23")
     report_hour = int(report_hour)
+    if webhook and not webhook.startswith(("https://", "http://")):
+        raise ConfigError("ALERT_WEBHOOK must start with https:// or http://")
     api_key, video_id = os.environ.get("YOUTUBE_API_KEY", ""), os.environ.get("YOUTUBE_VIDEO_ID", "")
+    if bool(api_key) != bool(video_id):
+        raise ConfigError("YOUTUBE_API_KEY and YOUTUBE_VIDEO_ID go together: set both for the YouTube check, or neither")
     youtube = (lambda: youtube_is_live(api_key, video_id, fetch_json)) if api_key and video_id else None
 
     def beat() -> float | None:

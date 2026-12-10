@@ -265,7 +265,7 @@ def normalize(source: Path, target: Path, fmt: dict, cut: tuple | None, force: b
         print(f"prep: note: in {source.name} the sound is {sound_s:.1f} s and the picture {picture_s:.1f} s; "
               "the prepared file follows the picture (silence is added, or extra sound dropped)", file=sys.stderr)
     target.parent.mkdir(parents=True, exist_ok=True)
-    if not os.access(target.parent, os.W_OK | os.X_OK):     # before the encode, not after it
+    if not os.access(target.parent, os.W_OK | os.X_OK):     # before measuring and encoding the master
         raise PrepError(f"{target.parent} cannot be written by this user; nothing was changed")
     partial = target.with_name(target.name + ".partial")
     try:
@@ -364,6 +364,9 @@ def cmd_add(args) -> int:
     source = Path(args.master).expanduser()
     episode_id = slug(args.id or source.stem)
     ids, _files = catalog_ids_and_files(settings.catalog_path)
+    catalog = settings.catalog_path
+    if not os.access(catalog if os.path.exists(catalog) else catalog.parent, os.W_OK):   # before any work
+        raise PrepError(f"{catalog} cannot be written by this user; nothing was changed")
     if episode_id in ids and not args.force:
         raise PrepError(f"episode id {episode_id} is already in the catalog; use --force to rebuild the file")
     file_name = f"{episode_id}.mp4"

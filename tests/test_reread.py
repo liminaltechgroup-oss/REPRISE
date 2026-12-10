@@ -1,4 +1,4 @@
-"""Behavior contract added after the re-reads of the 0.3.1 documentation fixes (Z15, Z17, Z18, Z22, Z24 to Z27, Z31 to Z34).
+"""Behavior contract added after the re-reads of the 0.3.1 documentation fixes (Z15, Z17, Z18, Z22, Z24 to Z27, Z31 to Z34, Z36, Z37).
 
 See docs/AUDIT-0.3.md, section 9.
 """
@@ -293,7 +293,9 @@ class Z26FoldersAndFilesThisUserMayNotUseTests(unittest.TestCase):
             finally:
                 closed.chmod(0o755)
 
-    def test_prep_reports_a_catalog_it_may_not_write_as_its_own_error(self):
+    def test_prep_refuses_a_catalog_it_may_not_write_before_any_work(self):
+        """Z26 made this a one-line error instead of a traceback; Z37 makes it come before the encode, with
+        nothing left in the library."""
         with tempfile.TemporaryDirectory() as folder:
             config = make_clip_station(folder)
             master = Path(folder) / "new.mp4"
@@ -301,10 +303,11 @@ class Z26FoldersAndFilesThisUserMayNotUseTests(unittest.TestCase):
             catalog = Path(folder) / "catalog.yaml"
             catalog.chmod(0o444)
             try:
-                code, _out, err = run_cli(prep, "--config", config, "add", str(master))
+                with mock.patch.object(prep, "measure_loudness", side_effect=AssertionError("encoding began")):
+                    code, _out, err = run_cli(prep, "--config", config, "add", str(master))
                 self.assertEqual(code, 2)
-                self.assertIn("prep: error:", err)
-                self.assertIn("Permission denied", err)
+                self.assertIn("catalog.yaml cannot be written by this user; nothing was changed", err)
+                self.assertFalse((Path(folder) / "library" / "new.mp4").exists())
             finally:
                 catalog.chmod(0o644)
 
@@ -356,6 +359,30 @@ class Z33ReportHourTests(unittest.TestCase):
                 self.assertEqual(w.main(["--config", "config.yaml", "--once"]), 2)
                 self.assertIn("REPORT_HOUR must be a whole hour from 0 to 23", log.call_args.args[0])
                 docker.assert_not_called()
+
+
+class Z36WatchdogSettingsTests(unittest.TestCase):
+    def refused(self, env, message):
+        with mock.patch.dict(os.environ, env), mock.patch.object(w, "log") as log, \
+                mock.patch.object(w, "docker") as docker:
+            self.assertEqual(w.main(["--config", "config.yaml", "--once"]), 2)
+            self.assertIn(message, log.call_args.args[0])
+            docker.assert_not_called()
+
+    def test_nan_and_inf_are_refused_for_every_number_setting(self):
+        for name in ("WATCH_INTERVAL_S", "STALL_GRACE_S", "REPORT_HOUR"):
+            for value in ("nan", "inf", "1e400"):
+                with self.subTest(name=name, value=value):
+                    self.refused({name: value}, f"{name} must be a finite number")
+
+    def test_an_alert_address_that_is_not_one_is_refused_at_start(self):
+        self.refused({"ALERT_WEBHOOK": "discord.example/hook"}, "ALERT_WEBHOOK must start with https:// or http://")
+
+    def test_half_of_the_youtube_settings_is_refused(self):
+        for env in ({"YOUTUBE_API_KEY": "abc", "YOUTUBE_VIDEO_ID": ""},
+                    {"YOUTUBE_API_KEY": "", "YOUTUBE_VIDEO_ID": "xyz"}):
+            with self.subTest(env=env):
+                self.refused(env, "YOUTUBE_API_KEY and YOUTUBE_VIDEO_ID go together")
 
 
 if __name__ == "__main__":

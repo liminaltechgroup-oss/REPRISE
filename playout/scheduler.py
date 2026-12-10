@@ -15,7 +15,7 @@ Commands:
   next          pick the next episode, record it, print it for the playout engine
   aired ID      the engine reports that an episode has started playing
   engine-start  the engine reports that it has (re)started
-  check         verify config, catalog and library; exit 0 only if a stream could run
+  check         verify config, catalog, library and standby clip; exit 0 only if all of them pass
   fix-clock     after the clock ran ahead: re-date history entries dated in the future
   history       print what aired
   report        summarize the last N hours (repeats inside the window should be 0)

@@ -1,10 +1,11 @@
-# REPRISE 0.3.1 - Seven Independent Reviews, Two Documentation Audits and Six Re-reads, Fix Record and Evidence
+# REPRISE 0.3.1 - Seven Independent Reviews, Two Documentation Audits and Eight Re-reads, Fix Record and Evidence
 
 - REPRISE was developed under the working name Playout; the engine and its files still carry that name. Commit names
-  in this document and in docs/reviews/ refer to the development history. The public repository starts at
+  in this document and in docs/reviews/ refer to the development history, except those called commits of the
+  public history (section 9, and the commit named in section 1). The public repository starts at
   REPRISE 0.3 with the code of the last of them and differs from it in names and documents only. REPRISE 0.3.1 adds the fixes of the two documentation audits
-  and of the six re-reads that checked them (section 9); nine of them change code (Z3, Z15, Z22, Z24 to Z26,
-  Z31 to Z33).
+  and of the eight re-reads that checked them (section 9); eleven of them change code (Z3, Z15, Z22, Z24 to
+  Z26, Z31 to Z33, Z36, Z37).
 - Date: 2026-12-10. Scope: version 0.3.1. The evidence in section 1 was measured on commit @COMMIT@; the
   commits after it change documents only.
 - Verdict: seven independent reviewers read this code cold, one after another. They found 15, then 7, then
@@ -24,7 +25,7 @@
   fixes found 8 and 10, none HIGH: a test command for alerts that could look successful when nothing was
   sent, and smaller faults of the same kind as Z22. Two final checks of all the public documentation and
   of those fixes found 6 and 11, none HIGH, one MEDIUM: this document named two commits of the history
-  that was removed. All are fixed in 0.3.1.
+  that was removed. Two last checks of the same kind found 5 and 7, all LOW. All are fixed in 0.3.1.
 - What that does not mean: this document has itself claimed more than was true in every earlier version
   (R9, T10, U8, V5, X4, Y1, Y2, and section 9); read its claims as claims. And this code has never streamed to YouTube,
   never prepared a real episode, and never run for days (section 12). Treat it as a well-tested prototype.
@@ -57,7 +58,8 @@ Earlier versions for comparison: 0.1 had 38 tests and 36 mutants; 0.2 had 91 and
 (commit b60c198) had 104 and 95; the code the second reviewer read (bcf444e) had 146 and 147; the code
 the third reviewer read (dac4695) had 168 and 168; the code the fourth read (affe0cd) had 191 and 190; the code the fifth read (9867a29) had 207 and 210; the code the sixth read (58c0c10) had 216 and 219; the code the seventh read (ca5a029) had 226 and 228; 0.3 as published (v0.3; 8c8bc19 in the development history) had 227 and 229; 0.3.1 as
 first fixed, which the re-readers read (the public history's second commit, 9cc8707; Z23), had 228 and 230; its third
-commit (b7e66e9), which the last re-readers read, had 232 and 236.
+commit (b7e66e9), which E and F read, had 232 and 236; its fourth (35d50f8), which G and H read, had 240 and 243;
+its fifth (ff00580), which K and L read, had 243 and 246.
 
 ## 2. The first independent review: 15 findings
 
@@ -227,7 +229,7 @@ early airing in any of them, and no crash. Its probes are in docs/reviews/pass7/
 | Y2 | LOW | "One [early airing] at most per spell (on a library longer than its window)" is false for a library only a little longer than its window: the spell's first 5 failed picks are ordinary picks, rest a full window and use up the few rested episodes, and then two early airings can follow (12 episodes with a 10-hour window, 100 with 96 hours). The code before the sixth round did the same. The spell sweep only covers windows of 40 to 56 percent of the library. | There before; the claim was this round's. | Stated as it is: one at most when the window is at most about 60 percent of the library (the README's rule of thumb); with a window close to the library's length, two can. The sweep's VERIFIED is limited to its libraries. | Its probe: 2 for 12/10 h, 24/20 h, 100/96 h; 1 for 100/90 h and 60/50 h. |
 | Y3 | LOW | The rule that the episode handed out last is never handed out next matches by file as well as by id, but no test reached the file half: matching by id only passed every test. | Introduced (new code, test gap). | A test in which the file just handed out is renamed before the next pick; the mutant is in the list. | X2LastFileNotHandedOutNextTests (2 tests). Mutant caught. |
 
-## 9. After publishing: two documentation audits (23 and 17 findings) and six re-reads (10, 8, 8, 10, 6 and 11)
+## 9. After publishing: two documentation audits (23 and 17 findings) and eight re-reads (10, 8, 8, 10, 6, 11, 5 and 7)
 
 After 0.3 was published, two fresh auditors, one on each of two different models and neither seeing the
 other's work, checked every statement in README.md, the templates, this document and docs/reviews/README.md
@@ -286,20 +288,32 @@ give each reader's own ID. Fixed in 0.3.1.
 | Z28 | LOW | Smaller statements: Z13 said four probes copy the repository (five do) and that all 14 stop if they cannot make their folder (three did not); a section 10 row reused the ID W11; this section cited reports the repository does not hold without saying so, and left Z20 out of the completed partial fixes; the new test file named a row that did not exist; two commit names would not survive the history rewrite (Z23). | E F4 to E F8, F F6 to F F10 | Each corrected in place; the three probes now stop too. |
 
 Two final fresh readers, one on each model, then checked all the public documentation, every commit of the
-rewritten history and the fixes above (35d50f8), without Docker. Neither could break the code; every commit and
+rewritten history and the fixes above (35d50f8, the public history's fourth commit), without Docker. Neither could break the code; every commit and
 the tag v0.3 carry the company identity only and neither the old title nor the wording that pointed at it. They
 found 6 and 11 faults, none HIGH. "G" (the same model as A) and "H" (as B) give each reader's own ID. Fixed in
 0.3.1.
 
 | ID | Sev | What was wrong | Found as | What changed |
 |---|---|---|---|---|
-| Z29 | MEDIUM | This document printed the names of two commits of the history Z23 removed. One of them leads to the old title wherever a host still serves unreachable commits, and a mirror push from the author's copy would have sent the old commits back. | H G1, G G6 | Both names taken out. The public repository is deleted and created again, and filled with the rewritten branch and tag by name, never by a mirror push. |
+| Z29 | MEDIUM | This document printed the names of two commits of the history Z23 removed. Both lead to the old title wherever a host still serves unreachable commits, and a mirror push from the author's copy would have sent the old commits back. | H G1, G G6 | Both names taken out of the current text; two earlier commits of the published history (b7e66e9, 35d50f8) still print them, which is harmless because the public repository was deleted and created again, so no host holds the commits they name. It was filled with the rewritten branch and tags by name, never by a mirror push. |
 | Z30 | LOW | The tests that need an ordinary user (12 by then) never ran in the Python 3.10 check, which ran as root; Z17 still said 7. | G G2, H G4 | The Python 3.10 check runs as an ordinary user, as the engine does: none is skipped there (section 1). |
 | Z31 | LOW | A standby clip that is there but may not be read passed `check`, which says it passes only if a stream could run. | H G8 | `check` names it (a test, a mutant). |
-| Z32 | LOW | `prep.py add` with a library folder it may not write encoded the whole master first and then failed with ffmpeg's own words. | H G9 | It refuses before encoding, by name (a test, a mutant). |
+| Z32 | LOW | `prep.py add` with a library folder it may not write measured the whole master first and then failed with ffmpeg's own words. | H G9 | It refuses before reading the master, by name (a test, a mutant). |
 | Z33 | LOW | A `REPORT_HOUR` past 23 was accepted and the daily report never came. | H G10 | Refused by name, like every other setting it cannot use (a test, a mutant). |
 | Z34 | LOW | Two new tests sent their request through a proxy when the machine had one set, and failed there. | H G3 | They reach the local receiver directly. |
 | Z35 | LOW | Smaller statements: Z13 still said four probes copy the repository; Z25 limited the `prep.py catalog` traceback to Python 3.10 to 3.13 (it came on every version); a quote was given as both readers' words; the scheduler's own description kept the promises Z4 and Z14 conditioned; a commit was called the third 0.3.1 commit (it is the second); `all_checks.sh` was said to run every check (not the soak); a development commit name stood among public ones without saying so. | G G1, G G3 to G G5; H G2, H G5 to H G7, H G11 | Each corrected in place. |
+
+Two last fresh readers, one on each model, checked ff00580 (the public history's fifth commit) the same way,
+without Docker. Neither could break the code, and every commit and the tag were again free of the old title
+and of any pointer to it. They found 5 and 7 faults, all LOW. "K" (the same model as A) and "L" (as B) give
+each reader's own ID. Fixed in 0.3.1; these last fixes were checked by the author and the evidence run, not by
+another cold read (section 14).
+
+| ID | Sev | What was wrong | Found as | What changed |
+|---|---|---|---|---|
+| Z36 | LOW | The watchdog took `nan` and `inf` as numbers: for `REPORT_HOUR` that ended in a traceback, for `STALL_GRACE_S` a frozen engine was never called hung. An `ALERT_WEBHOOK` without http:// or https:// was accepted at start and only reported each time an alert was lost, and half of the YouTube settings turned the YouTube check off without a word. | K J2, L J2 | Each is refused by name at start (tests, mutants). |
+| Z37 | LOW | `prep.py add` with a catalog it may not write measured and encoded the whole master, left the file in the library without a catalog entry, and only then stopped. | L J3 | It refuses before any work (a test, a mutant). |
+| Z38 | LOW | Smaller statements: Z29 said both old commit names were taken out (two earlier commits still print them) and that one leads to the old title (both do); Z32 said the old prep "encoded" the master (it measured it); the comparison line in section 1 stopped one commit short; the top said every commit name here is of the development history; the README said `all_checks.sh` runs every check (not the reviewers' scripts, nor the soak); `mutants.py` did not state its options and started the full run on any other argument; the scheduler said `check` passes only if a stream could run, though it does not play the standby clip (now a known limit, section 13). | K J1, K J3 to K J5; L J1, L J4 to L J7; H G6 | Each corrected in place; `mutants.py` states its usage and refuses an argument it does not know. |
 
 ## 10. Found by the author while fixing
 
@@ -422,6 +436,9 @@ Other limits:
 - A real master whose own header is off by more than 2 seconds is refused until `--accept-length` is given.
   How common that is among real masters is not known.
 - If the loudness target cannot be reached without clipping, ffmpeg quietly reverts to its one-pass mode. LIKELY.
+- `check` tests that the standby clip is there and may be read, not that it plays: an empty or damaged
+  standby.mp4 passes. Make it with `prep.py standby`, which verifies what it writes. What the engine does with
+  a damaged one is not tested (LIKELY: it fails at start, which the watchdog reports as a restart loop).
 - `check --durations` allows the catalog to differ from the file by 2 seconds or 2 percent, whichever is more.
 - The engine prints one harmless cache warning at each start.
 - The prep tests need ffmpeg; without it they are skipped, not failed.
@@ -455,7 +472,10 @@ Other limits:
    was fixed.
 15. Two final fresh instances, one on each model, checked all the public documentation, the rewritten
    history and the fixes of step 14 (section 9). Every finding was fixed.
-16. Every proof was then run once, from scratch, on the commit named at the top of this document.
+16. Two last fresh instances did the same for the fixes of step 15 (section 9): 5 and 7 findings, all LOW.
+   They were fixed and checked by the author and by the evidence run. With nothing above LOW left, no
+   further cold read was made, so those last fixes have not been read cold.
+17. Every proof was then run once, from scratch, on the commit named at the top of this document.
 
 ## Words used here
 

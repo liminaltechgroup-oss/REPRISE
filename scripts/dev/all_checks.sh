@@ -1,5 +1,5 @@
 #!/bin/bash
-# Every check but the soak (soak.sh) in one run, on the code as it is now. One result line per part; exit code 0 only if
+# Every row of the evidence table in docs/AUDIT-0.3.md but the soak (soak.sh), in one run, on the code as it is now. One result line per part; exit code 0 only if
 # all pass. Takes about two hours on a fast machine (116 minutes on a 32-core one, 83 of them the mutation
 # check); --quick leaves the mutation check out (about 20 minutes).
 # Needs Docker, ffmpeg and network access (for the Python 3.10 part only).
