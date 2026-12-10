@@ -9,7 +9,7 @@
 # Run from the repo root: bash docs/reviews/pass4/probes/u9_prep_start_shapes.sh   (about 1 minute)
 set -u
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
-T=$(mktemp -d -p "$ROOT/review/pass4/scratch"); trap 'rm -rf "$T"' EXIT
+mkdir -p "$ROOT/docs/reviews/pass4/scratch" && T=$(mktemp -d -p "$ROOT/docs/reviews/pass4/scratch") || exit 1; trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/station/library" "$T/m"
 cat > "$T/station/config.yaml" <<'EOC'
 cooldown_hours: 24

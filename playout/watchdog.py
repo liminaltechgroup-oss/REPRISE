@@ -60,6 +60,7 @@ MAX_PROBLEM_CHARS = 300
 HEARTBEAT_UNKNOWN = float("inf")  # the history could not be read: no verdict, so no restart on its account
 UNKNOWN_BEFORE_ALERT = 10         # consecutive checks with no answer from YouTube before saying so
 YOUTUBE_API = "https://www.googleapis.com/youtube/v3/videos"
+ALERT_USER_AGENT = "REPRISE-watchdog"
 
 
 def assess(now: float, running: bool, last_end: float | None, started_at: float | None,
@@ -370,7 +371,9 @@ def send_alert(webhook: str, message: str) -> None:
         log("alert not delivered: ALERT_WEBHOOK must start with https:// or http://")
         return
     body = json.dumps({"content": message}).encode("utf-8")
-    request = urllib.request.Request(webhook, data=body, headers={"Content-Type": "application/json"})
+    # A named User-Agent: Discord's front end refuses urllib's own ("Python-urllib/3.x") with HTTP 403.
+    request = urllib.request.Request(webhook, data=body, headers={"Content-Type": "application/json",
+                                                                  "User-Agent": ALERT_USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=15):
             pass

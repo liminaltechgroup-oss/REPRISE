@@ -11,8 +11,7 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 [ -d "$ROOT/demo/library" ] || { echo "run scripts/dev/make_demo.sh first"; exit 1; }
-mkdir -p "$ROOT/review/pass4/scratch"
-T=$(mktemp -d -p "$ROOT/review/pass4/scratch")
+mkdir -p "$ROOT/docs/reviews/pass4/scratch" && T=$(mktemp -d -p "$ROOT/docs/reviews/pass4/scratch") || exit 1
 cleanup() {
   docker rm -f playout-review >/dev/null 2>&1
   docker run --rm --user 0 --entrypoint sh -v "$T":/t python:3.10-slim -c "chown -R $(id -u):$(id -g) /t" >/dev/null 2>&1

@@ -5,7 +5,7 @@
 #   bash docs/reviews/pass4/probes/u11_fix_clock_timedatectl_fails.sh
 set -u
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
-T=$(mktemp -d -p "$ROOT/review/pass4/scratch"); trap 'rm -rf "$T"' EXIT
+mkdir -p "$ROOT/docs/reviews/pass4/scratch" && T=$(mktemp -d -p "$ROOT/docs/reviews/pass4/scratch") || exit 1; trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/station/state"
 printf '#!/bin/sh\necho "Failed to connect to bus: No such file or directory" >&2\nexit 1\n' > "$T/bin/timedatectl"; chmod +x "$T/bin/timedatectl"
 printf "cooldown_hours: 24\n" > "$T/station/config.yaml"

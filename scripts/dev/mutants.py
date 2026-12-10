@@ -37,7 +37,7 @@ MUTANTS = [
     ("misspelled paths ignored", S, "    _reject_unknown(paths, KNOWN_PATHS, f\"{config_path}: unknown entry under paths\")\n", ""),
     ("misspelled catalog fields ignored", S, "        _reject_unknown(raw, KNOWN_FIELDS, f\"{where}: unknown field\")\n", ""),
     ("two ids may share a file", S, "        if file_name in files:", "        if False:"),
-    ("check passes without a standby clip", S, "    if not standby.is_file():", "    if False:"),
+    ("check passes without a standby clip", S, "    if not os.path.isfile(standby):", "    if False:"),
     ("check never tries to write history", S, "            history.assert_writable()\n            _require_sane_clock(history, time.time() if now is None else now)\n", "            _require_sane_clock(history, time.time() if now is None else now)\n"),
     ("can_pick never tries to write history", S, "            history.assert_writable()\n            _require_sane_clock(history, time.time())\n", "            _require_sane_clock(history, time.time())\n"),
     ("next blames the catalog when files are missing", S, "    if not any(e.enabled for e in episodes) and any(e.enabled for e in catalog):", "    if False:"),
@@ -149,7 +149,7 @@ MUTANTS = [
     ('recent floor ignores the window', S, '    return min(len(lengths) // 2, math.ceil(rules.cooldown_hours * 3600.0 / median))', '    return len(lengths) // 2'),
     ('recent floor counts disabled episodes', S, '    lengths = sorted(e.duration_s for e in episodes if e.enabled)\n    if not lengths or rules.cooldown_hours <= 0:', '    lengths = sorted(e.duration_s for e in episodes)\n    if not lengths or rules.cooldown_hours <= 0:'),
     ('duration check accepts any length', S, '        elif abs(real - episode.duration_s) > max(2.0, 0.02 * real):', '        elif False:'),
-    ('duration check stops at an unreadable file', S, '    except (ValueError, subprocess.TimeoutExpired, OSError):\n        return None\n\n\ndef check_durations', '    except (ValueError, subprocess.TimeoutExpired, OSError):\n        raise ConfigError(str(path)) from None\n\n\ndef check_durations'),
+    ('duration check stops at an unreadable file', S, '    except (ValueError, subprocess.TimeoutExpired, OSError):\n        return None\n\n\ndef _closed_folder', '    except (ValueError, subprocess.TimeoutExpired, OSError):\n        raise ConfigError(str(path)) from None\n\n\ndef _closed_folder'),
     ('clock error does not name the way out', S, 'see \'scheduler.py fix-clock\'")', 'ask someone")'),
     ('clock error does not say to check the clock', S, 'Check the clock first. ', ''),
     ('fix-clock changes history without --apply', S, '        if not args.apply:', '        if False:'),
@@ -195,8 +195,8 @@ MUTANTS = [
     ('watchdog: never-airing check answered with a restart', W, '            self.failures = 0\n            self._check_airing(now)', '            self.failures = 0\n            self._check_airing(now)\n            self.run_docker(RESTART) if self.stall_alerted else None'),
     ('prep: a picture that starts late is accepted', P, '            and abs(starts["video"] - starts["audio"]) > START_TOLERANCE_S:', '            and False:'),
     ('prep: any difference in start is refused', P, 'START_TOLERANCE_S = 0.5 ', 'START_TOLERANCE_S = 0.0 '),
-    ('missing files kept', S, '        if path.is_file() and os.access(path, os.R_OK):\n            kept.append(episode)', '        if os.access(path, os.R_OK) or not path.exists():\n            kept.append(episode)'),
-    ('unreadable files kept', S, '        if path.is_file() and os.access(path, os.R_OK):', '        if path.is_file():'),
+    ('missing files kept', S, '        if os.path.isfile(path) and os.access(path, os.R_OK):\n            kept.append(episode)', '        if os.access(path, os.R_OK) or not path.exists():\n            kept.append(episode)'),
+    ('unreadable files kept', S, '        if os.path.isfile(path) and os.access(path, os.R_OK):', '        if os.path.isfile(path):'),
     ('a catalog file outside the station is accepted', S, '        link = _link_problem(settings.library_root / episode.file, station)\n', '        link = None\n'),
     # --- added after the fourth independent review
     ('aired report marks nothing', S, 'self.conn.execute("UPDATE plays SET aired_at = ?, dropped = 0 WHERE seq = ?", (now, row[0]))', 'pass'),
@@ -212,7 +212,7 @@ MUTANTS = [
     ('tries are not seen by the never-airing check', S, '"SELECT COUNT(*), MIN(picked_at) FROM plays WHERE dropped IN (0, 2) AND seq > ? AND picked_at > ?"', '"SELECT COUNT(*), MIN(picked_at) FROM plays WHERE dropped = 0 AND seq > ? AND picked_at > ?"'),
     ('picks made while an episode is on air count as a stall', S, '            (after_seq, on_air_until)).fetchone()', '            (after_seq, float("-inf"))).fetchone()'),
     ('tries are left out of the count of failed picks', S, '"SELECT COUNT(*) FROM plays WHERE aired_at IS NULL AND dropped IN (0, 2)"', '"SELECT COUNT(*) FROM plays WHERE aired_at IS NULL AND dropped = 0"'),
-    ('a file this user may not open is passed over by the length check', S, '        if episode not in playable and path.is_file():', '        if False:'),
+    ('a file this user may not open is passed over by the length check', S, '        if episode not in playable and os.path.isfile(path):', '        if False:'),
     ('closed files are not counted by the length check', S, '    return len(playable) + closed, problems', '    return len(playable), problems'),
     ('dot-dot in a catalog file is accepted', S, '        if ".." in Path(str(raw["file"])).parts:', '        if False:'),
     ('dot-dot in a config path is accepted', S, '        if ".." in Path(str(value)).parts:', '        if False:'),
@@ -233,8 +233,6 @@ MUTANTS = [
     ('gaps up to nearly a full episode count as retries', S, 'TRY_SPACING = 0.75 ', 'TRY_SPACING = 0.95 '),
     ('two failed picks are enough for tries', S, 'TRIES_AFTER_PICKS = 5\n', 'TRIES_AFTER_PICKS = 2\n'),
     ('a fallback after a spell of tries is judged with the tries counted', S, '            if again is not None:\n                pick = again\n', '            if False:\n                pick = again\n'),
-    # --- added after the documentation audits of 2026-12-10
-    ('a missing file is not named by the length check', S, '        elif episode not in playable:\n            problems.append(', '        elif False:\n            problems.append('),
     ('the episode handed out last is matched by id only', S, '        return episode.id == spell.newest_id or (spell.newest_file is not None and episode.file == spell.newest_file)', '        return episode.id == spell.newest_id'),
     ('the spell rules may hand out the last file again', S, '    pool = [e for e in enabled if not handed_last(e)] or enabled\n', '    pool = list(enabled)\n'),
     ('after an early pick the next may be early too', S, '    if rested_pool and last and not rested(last[0]):', '    if False:'),
@@ -258,6 +256,15 @@ MUTANTS = [
     ("prep: sound and picture mismatch not mentioned", P, "    if sound_s is not None and abs(sound_s - picture_s) > 1.0:", "    if False:"),
     ("prep: accented letters dropped from ids", P, "unicodedata.normalize(\"NFKD\", text)", "text"),
     ("prep: bumper lands outside media/bumpers", P, "/ \"media\" / \"bumpers\" /", "/ \"media\" /"),
+    # --- added after the documentation audits of 2026-12-10
+    ('a missing file is not named by the length check', S, '        elif episode not in playable:\n            problems.append(', '        elif False:\n            problems.append('),
+    # --- added after the two re-reads of the 0.3.1 fixes
+    ('a missing file alone refuses the start', S, '            if unreadable == measured:\n', "            if unreadable == measured or any('is missing from' in problem for problem in problems):\n"),
+    ('a file in a closed folder is called missing', S, '        elif episode not in playable and _closed_folder(path):', '        elif False:'),
+    ('library files are looked up with Path.is_file', S, '        if os.path.isfile(path) and os.access(path, os.R_OK):', '        if path.is_file() and os.access(path, os.R_OK):'),
+    ('links are looked up with Path.is_symlink', S, '        if os.path.islink(entry):', '        if entry.is_symlink():'),
+    ('the standby clip is looked up with Path.is_file', S, '    if not os.path.isfile(standby):', '    if not standby.is_file():'),
+    ('alerts go out with urllib\'s own User-Agent', W, '"User-Agent": ALERT_USER_AGENT', '"X-Sender": ALERT_USER_AGENT'),
 ]
 
 

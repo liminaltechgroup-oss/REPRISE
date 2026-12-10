@@ -4,7 +4,7 @@
 # Needs scripts/dev/make_demo.sh first. Run from the repo root: bash docs/reviews/pass4/probes/u8_durations_lines.sh
 set -u
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
-T=$(mktemp -d -p "$ROOT/review/pass4/scratch"); trap 'rm -rf "$T"' EXIT
+mkdir -p "$ROOT/docs/reviews/pass4/scratch" && T=$(mktemp -d -p "$ROOT/docs/reviews/pass4/scratch") || exit 1; trap 'rm -rf "$T"' EXIT
 cp -r "$ROOT/demo" "$T/station"; rm -rf "$T/station/state/"*
 for n in 2 3 4 5 6 7 8; do head -c 50000 /dev/urandom > "$T/station/library/demo-episode-$n.mp4"; done
 sed -i '0,/duration_s:.*/s//duration_s: 99/' "$T/station/catalog.yaml"

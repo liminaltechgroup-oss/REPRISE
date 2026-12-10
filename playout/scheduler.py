@@ -58,7 +58,8 @@ ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 MAX_TITLE_CHARS = 60
 # Anything else in config.yaml or a catalog entry is treated as a misspelling.
 # The engine asks again within seconds when it cannot play what it was given. After this many picks
-# in a row with no on-air report, coming faster than any of them could have played, further picks
+# in a row with no on-air report, each followed by the next request within three quarters of the
+# shortest of those episodes' lengths (TRY_SPACING), further picks
 # are recorded as tries: they rest no episode. Otherwise an hour of a failing disk would mark the
 # whole library as freshly aired and the window would be gone for days.
 TRIES_AFTER_PICKS = 5
@@ -472,8 +473,8 @@ class History:
         """True while the engine is being handed episode after episode and playing none of them.
 
         The last TRIES_AFTER_PICKS picks since the last on-air report must each have been followed
-        by the next request sooner than any of them could have played. One gap as long as an
-        episode means something may have aired (with its report lost), and the answer is no.
+        by the next request within three quarters (TRY_SPACING) of the shortest of their lengths.
+        One gap that long means something may have aired (with its report lost), and the answer is no.
         """
         rows = self.conn.execute(
             f"SELECT picked_at, duration_s FROM plays WHERE {self._PENDING} ORDER BY seq DESC LIMIT ?",
@@ -650,12 +651,17 @@ class History:
 
 
 def present_episodes(episodes, library_root: Path, warn=None) -> list:
-    """Drop episodes whose file is missing or may not be read, so neither can stall the stream."""
+    """Drop episodes whose file is missing or may not be read, so neither can stall the stream.
+
+    os.path.isfile, not Path.is_file: before Python 3.14 (the engine image has 3.13) Path.is_file()
+    raises PermissionError for a file inside a folder this user may not enter, and one such file
+    would stop every pick.
+    """
     kept = []
     for episode in episodes:
         path = Path(episode.file)
         path = path if path.is_absolute() else Path(library_root) / path
-        if path.is_file() and os.access(path, os.R_OK):
+        if os.path.isfile(path) and os.access(path, os.R_OK):
             kept.append(episode)
         elif episode.enabled and warn is not None:
             warn(f"skipping {episode.id}: file not found, or not readable by this user: {path}")
@@ -826,7 +832,7 @@ def _link_problem(path: Path, station: Path) -> str | None:
             current = current.parent
             continue
         entry = current / part
-        if entry.is_symlink():
+        if os.path.islink(entry):           # Path.is_symlink() raises before Python 3.14 in a closed folder
             target = os.readlink(entry)
             if os.path.isabs(target):
                 return f"{entry} is a link written as an absolute path"
@@ -885,7 +891,7 @@ def check_station(config_path: Path, now: float | None = None) -> str:
         raise ConfigError(f"none of the {len(enabled)} enabled episodes has its file in "
                           f"{settings.library_root} (missing, or not readable by this user)")
     standby = station / "media" / "standby.mp4"
-    if not standby.is_file():
+    if not os.path.isfile(standby):
         raise ConfigError(f"standby clip missing: {standby}")
     try:
         history = History(settings.history_path)
@@ -1072,6 +1078,17 @@ def file_seconds(path: Path) -> float | None:
         return None
 
 
+def _closed_folder(path: Path) -> bool:
+    """True when this user may not enter a folder on the way to path: the file may be there, unseen."""
+    try:
+        os.stat(path)
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    return False
+
+
 def check_durations(config_path: Path) -> tuple[int, list]:
     """Compare every catalog length with the real file. Returns (files measured, problems found).
 
@@ -1084,10 +1101,14 @@ def check_durations(config_path: Path) -> tuple[int, list]:
     playable = present_episodes(enabled, settings.library_root)
     for episode in enabled:
         path = settings.library_root / episode.file
-        if episode not in playable and path.is_file():
+        if episode not in playable and os.path.isfile(path):
             problems.append(f"episode {episode.id}: {episode.file} cannot be read as a media file: this user "
                             "may not open it (check the file's owner and permissions; the engine runs as "
                             "the user who started it)")
+        elif episode not in playable and _closed_folder(path):
+            problems.append(f"episode {episode.id}: {episode.file} cannot be read as a media file: this user "
+                            "may not enter a folder on its path, so whether it is there cannot be seen (check "
+                            "the folders' owner and permissions; the engine runs as the user who started it)")
         elif episode not in playable:
             problems.append(f"episode {episode.id}: {episode.file} is missing from {settings.library_root}, so it "
                             "cannot be read as a media file (prepare it again, or set enabled: false)")

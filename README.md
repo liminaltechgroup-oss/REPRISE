@@ -1,18 +1,22 @@
 # REPRISE - a 24/7 live rebroadcast engine
 
-Plays a library of episodes as one continuous live stream, in an order that is random but never
-repeats an episode inside a window you set. For any channel with a back catalog. (REPRISE was
-developed as "Playout": the engine, its Docker image and its files still carry the name `playout`.)
+Plays a library of episodes as one continuous live stream, in an order that is random and, while
+the library is comfortably longer than a window you set, does not repeat an episode inside that
+window. For any channel with a back catalog. (REPRISE was developed as "Playout": the engine, its
+Docker image and its files still carry the name `playout`.)
 
-With a library longer than the window (the usual case; see the rule of thumb under "The scheduling
-rules"):
+With a library comfortably longer than the window (the rule of thumb under "The scheduling rules":
+the window at most 60 percent of the library's hours):
 
-- No episode repeats inside the cooldown window (default 96 hours).
+- No episode repeats inside the cooldown window (default 96 hours), apart from the cases under
+  "When something goes wrong" and in docs/AUDIT-0.3.md, section 13.
 - Similar topics are spaced apart.
 - The order never settles into a loop.
 
-With a library shorter than the window, the episodes air in turn, the one that has rested longest
-first; `check` and `simulate` say so. In every case:
+With a library only just longer than the window, no episode repeats inside it, but there is little
+or no choice left and the order comes close to a fixed loop. With a library shorter than the window,
+the episodes air in turn, the one that has rested longest first. `check` and `simulate` say when the
+window is too long for the library. In every case:
 
 - New episodes join by running one command.
 - A standby clip carries the stream if anything fails. A watchdog restarts a stopped or hung engine,
@@ -130,12 +134,19 @@ below from this repository's folder.
    bitrate, default 6000). Then:
    ```
    bash scripts/run.sh ~/station
-   ALERT_WEBHOOK=https://discord.com/api/webhooks/... python3 playout/watchdog.py --config ~/station/config.yaml
+   export ALERT_WEBHOOK='your webhook address'
+   python3 playout/watchdog.py --config ~/station/config.yaml
    ```
    `ALERT_WEBHOOK` is where alerts and the daily report go: a webhook that accepts a JSON body
-   `{"content": "..."}` (Discord's does). Without it they are only printed in the watchdog's own
-   output, and nobody is told. Run `run.sh` and the watchdog as the same user, so both can write the
-   history file.
+   `{"content": "..."}`, as Discord's webhooks do. Without it they are only printed in the watchdog's
+   own output, and nobody is told. Alerts have been delivered only to a local test receiver so far,
+   never to a real Discord channel, so send yourself one first:
+   ```
+   python3 -c 'import sys; sys.path.insert(0, "."); from playout import watchdog; watchdog.send_alert(sys.argv[1], "test")' "$ALERT_WEBHOOK"
+   ```
+   It prints a line ending in `watchdog: ALERT: test`. A second line saying the alert was not
+   delivered means it did not go out, and says why.
+   Run `run.sh` and the watchdog as the same user, so both can write the history file.
    `run.sh` refuses to start when the stream address or key is empty, when the station fails its
    check, when the engine's container cannot use the station, or when the engine can read none of
    the library files. It creates the new engine before removing the one on air, so a failed start
@@ -202,12 +213,12 @@ Rule of thumb: keep `cooldown_hours` at or under 60 percent of your library's to
 | Upload connection drops | Engine retries every 2 seconds and resumes by itself. |
 | Engine stops or hangs | Watchdog starts or restarts it; alerts after 3 failed checks in a row. |
 | Engine keeps failing after each restart | Alert once 3 restarts were needed inside an hour, whoever did the restarting (the watchdog or Docker), repeated hourly while it lasts. Alert at the moment of a second hang inside a day, and at further ones (at most one such alert an hour). One message once it has run an hour without a restart and has shown a new sign of life. A frozen engine can only be noticed once the episode it froze in should have ended. |
-| Episodes are asked for but none gets on air | Standby clip plays. Once the episode on air should have ended, at least 5 more have been asked for with none airing, and the oldest of them is older than the grace period (5 minutes by default), the watchdog alerts (usually the files are damaged, or the disk is failing), repeats hourly, and says when an episode airs again. It does not restart the engine. After 5 picks in a row with no on-air report, each sooner than the shortest of them could have played, further picks are tries: they rest nothing (this can begin while the episode on air is still playing). Rested episodes are offered first, each twice at most. Then the others, the newest airings last, each twice at most, with a rested one handed out again after each of them, so that two episodes inside their window never follow each other. Then the whole library in turn. The episode handed out last is never handed out next. So a playable file is always reached, however many are damaged. Once the rested episodes have had their two offers, one episode back on air may be inside its window: one at most per spell when the window is at most about 60 percent of the library, as recommended above. With a window close to the library's length, two can. |
+| Episodes are asked for but none gets on air | Standby clip plays. Once the episode on air should have ended, at least 5 more have been asked for with none airing, and the oldest of them is older than the grace period (5 minutes by default), the watchdog alerts (usually the files are damaged, or the disk is failing), repeats hourly, and says when an episode airs again. It does not restart the engine. After 5 picks in a row with no on-air report, each followed by the next request within three quarters of the shortest one's length, further picks are tries: they rest nothing (this can begin while the episode on air is still playing). Rested episodes are offered first, each twice at most. Then the others, the newest airings last, each twice at most, with a rested one handed out again after each of them, so that two episodes inside their window never follow each other. Then the whole library in turn. The episode handed out last is never handed out next. So a playable file is always reached, however many are damaged. Once the rested episodes have had their two offers, one episode back on air may be inside its window: one at most per spell when the window is at most about 60 percent of the library, as recommended above. With a window close to the library's length, two can. |
 | Typo in catalog.yaml | Episodes keep airing from the last catalog that loaded. Watchdog alerts with the error (one line, up to 300 characters), and still restarts the engine if it hangs. |
 | Typo in config.yaml | Standby clip plays. Watchdog alerts with the error and does not restart the engine. |
 | History file damaged or not writable | Standby clip plays. Watchdog alerts with the error and keeps running. |
 | The machine's clock is wrong | When it reads more than 5 minutes earlier than the newest history entry (a stale date at boot, or just after a spell of running ahead): standby clip plays and the watchdog alerts with the cause. Check the clock first. A stale date heals by itself when the clock syncs. Only if the clock is right now and ran ahead earlier: `scheduler.py fix-clock` says how many entries are dated in the future and the date of the newest, and `fix-clock --apply` re-dates them to now. It refuses while the system says its clock is not synchronized, or cannot say (`--clock-is-right` overrides). While a clock is wrong, rule 6 holds the window. |
-| A library file is missing, or may not be opened by the engine's user | It is skipped. `check` reports how many and `check --durations` names each one. If that is every file: standby clip, and the watchdog alerts with the cause. |
+| A library file is missing, or may not be opened by the engine's user (also when it is in a folder that user may not enter) | It is skipped. `check` reports how many and `check --durations` names each one. If that is every file: standby clip, and the watchdog alerts with the cause. |
 | A library file is damaged | The engine cannot play it and moves on; the daily report counts it under "picked with no on-air report". `run.sh` and `check --durations` name the file. |
 | YouTube is not showing the stream | With the YouTube check on: after 3 checks in a row in which YouTube reports the broadcast not live, one restart and an alert at the same moment, the alert repeated hourly. If YouTube gives no answer 10 checks in a row, the watchdog says the live check is not working. Without the check: nothing notices. Turn it on. |
 
@@ -253,11 +264,12 @@ be re-run with the scripts above; docs/AUDIT-0.3.md has the numbers and the comm
 - `run.sh` refuses an empty stream key, a station the engine's container cannot use or cannot read, and a
   second station under the same container name.
 - A damaged library file does not stop the stream.
-- The unit tests pass on Python 3.10 (6 skipped there when run as root), 3.13 and 3.14.
+- The unit tests pass on Python 3.10 (7 skipped there when run as root), 3.13 and 3.14.
 
 Not yet proven:
 
 - A real YouTube ingest, and multi-day runs. The YouTube live check has only been tested against canned answers.
+- Alerts delivered to a real webhook service (only to a local test receiver so far).
 - Real episode masters (long files, real audio, interlaced or HDR sources, several audio tracks).
 - CPU load on modest hardware.
 - Any host other than Linux.

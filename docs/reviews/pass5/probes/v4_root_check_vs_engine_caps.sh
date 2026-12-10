@@ -10,7 +10,7 @@
 # Run from the repo root: bash docs/reviews/pass5/probes/v4_root_check_vs_engine_caps.sh
 set -u
 ROOT="$(pwd)"
-T="$ROOT/review/pass5/scratch/v4.$$"
+T="$ROOT/docs/reviews/pass5/scratch/v4.$$"
 mkdir -p "$T/lib"
 printf 'x' > "$T/lib/e1.mp4"
 cleanup() {

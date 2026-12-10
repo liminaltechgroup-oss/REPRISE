@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SCRATCH = ROOT / "review" / "pass7" / "scratch"
+SCRATCH = ROOT / "docs" / "reviews" / "pass7" / "scratch"
 S = "playout/scheduler.py"
 MUTANTS = [
     ("the episode handed out last is matched by id only (a renamed file may be handed out next)", S,
@@ -48,7 +48,7 @@ def run(mutant):
         return f"NOT APPLIED  {label}"
     with tempfile.TemporaryDirectory(dir=SCRATCH) as folder:
         work = Path(folder) / "repo"
-        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns("demo", "review", ".git", "__pycache__",
+        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns("demo", "review", "scratch", ".git", "__pycache__",
                                                                    "*.tar.gz", "*.out"))
         (work / rel).write_text(text.replace(old, new), encoding="utf-8")
         result = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=work,

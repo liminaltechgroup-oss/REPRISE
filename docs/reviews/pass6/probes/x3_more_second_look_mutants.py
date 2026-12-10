@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SCRATCH = ROOT / "review" / "pass6" / "scratch"
+SCRATCH = ROOT / "docs" / "reviews" / "pass6" / "scratch"
 S = "playout/scheduler.py"
 MUTANTS = [
     ("the second look counts offers by id only (a renamed file starts again at 0)", S,
@@ -35,7 +35,7 @@ for label, rel, old, new in MUTANTS:
         continue
     with tempfile.TemporaryDirectory(dir=SCRATCH) as folder:
         work = Path(folder) / "repo"
-        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns("demo", "review", ".git", "__pycache__",
+        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns("demo", "review", "scratch", ".git", "__pycache__",
                                                                    "*.tar.gz"))
         (work / rel).write_text(text.replace(old, new), encoding="utf-8")
         result = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=work,

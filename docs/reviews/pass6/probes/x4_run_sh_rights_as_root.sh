@@ -11,7 +11,7 @@
 set -u
 ROOT="$(pwd)"
 CODE="$ROOT"
-T="$ROOT/review/pass6/scratch/x4.$$"
+T="$ROOT/docs/reviews/pass6/scratch/x4.$$"
 STATION="$T/station"
 mkdir -p "$STATION/state" "$STATION/library" "$STATION/media"
 cp demo/config.yaml demo/catalog.yaml "$STATION/"

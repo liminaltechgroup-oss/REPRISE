@@ -13,8 +13,7 @@
 #   bash docs/reviews/pass4/probes/u6_link_walker_shapes.sh
 set -u
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
-mkdir -p "$ROOT/review/pass4/scratch"
-T=$(mktemp -d -p "$ROOT/review/pass4/scratch")
+mkdir -p "$ROOT/docs/reviews/pass4/scratch" && T=$(mktemp -d -p "$ROOT/docs/reviews/pass4/scratch") || exit 1
 trap 'rm -rf "$T"' EXIT
 clip() { ffmpeg -hide_banner -loglevel error -y -f lavfi -i "testsrc=size=160x120:rate=10" -f lavfi \
            -i "sine=frequency=$1" -t 2 -pix_fmt yuv420p "$2"; }

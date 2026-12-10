@@ -13,8 +13,7 @@
 # Run from the repo root: bash docs/reviews/pass4/probes/u2_stall_alert_while_on_air.sh   (about 6 minutes)
 set -u
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
-mkdir -p "$ROOT/review/pass4/scratch"
-T=$(mktemp -d -p "$ROOT/review/pass4/scratch")
+mkdir -p "$ROOT/docs/reviews/pass4/scratch" && T=$(mktemp -d -p "$ROOT/docs/reviews/pass4/scratch") || exit 1
 cleanup() { docker rm -f playout-review >/dev/null 2>&1; rm -rf "$T"; }
 trap cleanup EXIT
 S="$T/station"
