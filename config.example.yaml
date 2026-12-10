@@ -1,0 +1,23 @@
+# REPRISE settings. Copy to your station folder as config.yaml.
+# The scheduler reads this file at every pick, so edits apply without a restart.
+
+cooldown_hours: 96      # an episode cannot air again for this many hours
+topic_gap: 2            # avoid sharing a topic with this many previous episodes (0 turns it off)
+fresh_days: 30          # episodes published this recently count as fresh
+fresh_boost: 1.5        # fresh episodes are this many times more likely to be drawn
+
+# Everything lives inside the station folder (the folder holding this file), because the engine
+# can see nothing else. Paths must be relative; an absolute path is refused by 'check'.
+paths:
+  catalog: catalog.yaml
+  library_root: library
+  history_db: state/history.db
+
+format:                 # what prep.py makes every library file look like
+  width: 1920
+  height: 1080
+  fps: 30
+  keyframe_seconds: 2
+  video_kbps: 6000
+  audio_kbps: 192
+  loudness_lufs: -16
