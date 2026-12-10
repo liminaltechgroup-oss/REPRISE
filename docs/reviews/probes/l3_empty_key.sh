@@ -5,7 +5,7 @@
 # Uses the container name "playout" exactly as run.sh does; refuses to run if one exists.
 # Needs scripts/dev/make_demo.sh first. Takes about 3 minutes. Run from the repo root.
 set -u
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 [ -f "$ROOT/demo/catalog.yaml" ] || { echo "run scripts/dev/make_demo.sh first" >&2; exit 1; }
 if docker container inspect playout >/dev/null 2>&1; then echo "a container named playout exists; not touching it" >&2; exit 1; fi
 T=$(mktemp -d); ST="$T/station"; ALERTS="$T/alerts.txt"; : > "$ALERTS"

@@ -9,7 +9,7 @@
 #   e. a library file that is an ABSOLUTE link to another file inside the station
 # Needs demo/ and the "playout" image. Temporary folders only. Run from the repo root.
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 [ -d "$ROOT/demo/library" ] || { echo "run scripts/dev/make_demo.sh first"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 fresh() { rm -rf "$1"; mkdir -p "$(dirname "$1")"; cp -r "$ROOT/demo" "$1"; rm -rf "$1/state" "$1/out"; mkdir -p "$1/state"; }

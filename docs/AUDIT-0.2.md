@@ -1,5 +1,8 @@
 # Playout 0.2 - Fix Record and Second Audit
 
+> HISTORY. This describes version 0.2, under the working name Playout. Some statements here were
+> later found wrong. The current record is docs/AUDIT-0.3.md.
+
 - Date: 2026-12-08. Scope: version 0.2, which is version 0.1 with the first audit's findings fixed.
 - Verdict: nothing found by either audit that can be fixed or proven on a test bench remains open.
   What remains needs YouTube or real episodes: the live check has never spoken to YouTube (O1), and

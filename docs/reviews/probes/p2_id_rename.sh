@@ -4,7 +4,7 @@
 # and the report counts no repeat. Two-episode library so the outcome does not depend on the draw.
 # Run from the repo root: bash docs/reviews/probes/p2_id_rename.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/library" "$T/media"; : > "$T/media/standby.mp4"
 for n in 1 2; do : > "$T/library/e$n.mp4"; done

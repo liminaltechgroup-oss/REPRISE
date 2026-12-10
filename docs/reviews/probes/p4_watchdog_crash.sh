@@ -5,7 +5,7 @@
 # and sends the same alert again: one alert per restart, about six a minute, and no hang checks.
 # Uses no container (ENGINE_CONTAINER names one that does not exist). Run from the repo root.
 set -u
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/library" "$T/media" "$T/state"; : > "$T/media/standby.mp4"; : > "$T/library/e1.mp4"
 printf "cooldown_hours: 1\npaths:\n  library_root: library\n" > "$T/config.yaml"

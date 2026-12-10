@@ -5,7 +5,7 @@
 # time is per-file process and header cost, the same for a 1-hour file with its index at the front.
 # Needs demo/ (scripts/dev/make_demo.sh) and the "playout" image. Run from the repo root.
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 [ -d "$ROOT/demo/library" ] || { echo "run scripts/dev/make_demo.sh first"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/library" "$T/media" "$T/state"

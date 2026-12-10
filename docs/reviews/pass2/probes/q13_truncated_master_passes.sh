@@ -6,7 +6,7 @@
 # short by that much. Here: a 600 s master with its last ~0.7 percent of bytes cut off.
 # Small output format so the encode is quick. Needs ffmpeg. Temporary folder only. Run from the repo root.
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/st/library"
 printf "paths:\n  library_root: library\nformat:\n  width: 320\n  height: 180\n  video_kbps: 300\n" > "$T/st/config.yaml"

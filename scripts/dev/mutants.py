@@ -233,6 +233,8 @@ MUTANTS = [
     ('gaps up to nearly a full episode count as retries', S, 'TRY_SPACING = 0.75 ', 'TRY_SPACING = 0.95 '),
     ('two failed picks are enough for tries', S, 'TRIES_AFTER_PICKS = 5\n', 'TRIES_AFTER_PICKS = 2\n'),
     ('a fallback after a spell of tries is judged with the tries counted', S, '            if again is not None:\n                pick = again\n', '            if False:\n                pick = again\n'),
+    # --- added after the documentation audits of 2026-12-10
+    ('a missing file is not named by the length check', S, '        elif episode not in playable:\n            problems.append(', '        elif False:\n            problems.append('),
     ('the episode handed out last is matched by id only', S, '        return episode.id == spell.newest_id or (spell.newest_file is not None and episode.file == spell.newest_file)', '        return episode.id == spell.newest_id'),
     ('the spell rules may hand out the last file again', S, '    pool = [e for e in enabled if not handed_last(e)] or enabled\n', '    pool = list(enabled)\n'),
     ('after an early pick the next may be early too', S, '    if rested_pool and last and not rested(last[0]):', '    if False:'),

@@ -4,7 +4,7 @@
 # a day after the real clock (as after a spell of running ahead).
 # Run from the repo root: bash docs/reviews/pass3/probes/c2_fix_clock_unsynchronized.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/s/library" "$T/s/media" "$T/s/state"
 printf '#!/bin/sh\necho no\n' > "$T/bin/timedatectl"; chmod +x "$T/bin/timedatectl"

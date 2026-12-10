@@ -9,7 +9,7 @@
 # Uses copies of demo/ (run scripts/dev/make_demo.sh first) and the containers playout-review and
 # playout-review-next, both removed at the end. Run from the repo root: bash docs/reviews/pass3/probes/f1_run_sh_swap.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 [ -d "$ROOT/demo/library" ] || { echo "run scripts/dev/make_demo.sh first"; exit 1; }
 T=$(mktemp -d)
 cleanup() { docker rm -f playout-review playout-review-next >/dev/null 2>&1; rm -rf "$T"; }

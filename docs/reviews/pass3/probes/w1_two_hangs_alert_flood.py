@@ -14,7 +14,7 @@ Run from the repo root: python3 docs/reviews/pass3/probes/w1_two_hangs_alert_flo
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
 from playout import watchdog as w  # noqa: E402
 

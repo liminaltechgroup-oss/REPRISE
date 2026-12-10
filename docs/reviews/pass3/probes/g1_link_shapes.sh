@@ -10,7 +10,7 @@
 # Needs the docker image "playout" (no container is left behind: docker run --rm).
 # Run from the repo root: bash docs/reviews/pass3/probes/g1_link_shapes.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 BASE=$(mktemp -d); trap 'rm -rf "$BASE"' EXIT
 
 station() {      # $1 folder: a station with e2 a normal file

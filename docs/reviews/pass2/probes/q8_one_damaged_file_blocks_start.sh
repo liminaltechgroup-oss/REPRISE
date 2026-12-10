@@ -7,7 +7,7 @@
 # Uses a copy of demo/ (run scripts/dev/make_demo.sh first) and the container name playout-review.
 # run.sh stops before starting any engine, so nothing is left running. Run from the repo root.
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 [ -d "$ROOT/demo/library" ] || { echo "run scripts/dev/make_demo.sh first"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 cp -r "$ROOT/demo" "$T/station"; rm -f "$T/station/state/"* "$T/station/out/"* 2>/dev/null

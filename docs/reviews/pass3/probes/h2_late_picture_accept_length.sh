@@ -4,7 +4,7 @@
 # the 3 s offset is kept (picture from 3 s, sound from 0).
 # Run from the repo root: bash docs/reviews/pass3/probes/h2_late_picture_accept_length.sh   (about 10 s)
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/st/library"
 printf "cooldown_hours: 24\npaths:\n  library_root: library\nformat:\n  width: 320\n  height: 180\n  fps: 30\n  keyframe_seconds: 2\n  video_kbps: 300\n  audio_kbps: 96\n  loudness_lufs: -16\n" > "$T/st/config.yaml"

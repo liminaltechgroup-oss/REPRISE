@@ -9,7 +9,7 @@
 # Uses a copy of demo/ (run scripts/dev/make_demo.sh first) and the container name playout-review,
 # which is removed at the end. Run from the repo root: bash docs/reviews/pass3/probes/e1_no_file_readable_starts_anyway.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 [ -d "$ROOT/demo/library" ] || { echo "run scripts/dev/make_demo.sh first"; exit 1; }
 T=$(mktemp -d)
 cleanup() { docker rm -f playout-review >/dev/null 2>&1; chmod -R u+rwX "$T" 2>/dev/null; rm -rf "$T"; }

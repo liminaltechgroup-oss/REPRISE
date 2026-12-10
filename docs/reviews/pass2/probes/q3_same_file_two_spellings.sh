@@ -6,7 +6,7 @@
 # same episode."
 # Three-episode library, 96 h window, topic_gap 0. Real CLI. Run from the repo root.
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/library" "$T/media"; : > "$T/media/standby.mp4"
 for n in 1 2 3; do : > "$T/library/e$n.mp4"; done

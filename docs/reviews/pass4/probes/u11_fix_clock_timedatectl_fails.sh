@@ -4,7 +4,7 @@
 # Host only. Temporary files under docs/reviews/pass4/scratch/. Run from the repo root:
 #   bash docs/reviews/pass4/probes/u11_fix_clock_timedatectl_fails.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 T=$(mktemp -d -p "$ROOT/review/pass4/scratch"); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/station/state"
 printf '#!/bin/sh\necho "Failed to connect to bus: No such file or directory" >&2\nexit 1\n' > "$T/bin/timedatectl"; chmod +x "$T/bin/timedatectl"

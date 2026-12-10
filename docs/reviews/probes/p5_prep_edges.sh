@@ -6,7 +6,7 @@
 # For each, prep's exit code, the catalog duration, and the real per-stream durations of the output.
 # Run from the repo root: bash docs/reviews/probes/p5_prep_edges.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/st"
 printf "cooldown_hours: 1\npaths:\n  library_root: library\nformat:\n  width: 320\n  height: 240\n  fps: 10\n  video_kbps: 300\n" > "$T/st/config.yaml"

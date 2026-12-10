@@ -13,6 +13,8 @@ paths:
   library_root: library
   history_db: state/history.db
 
+# The stream itself is always 1920x1080 at 30 fps (liquidsoap/playout.liq) at VIDEO_KBPS from .env.
+# Keep the library at the same size and rate, or the engine rescales and re-times every episode live.
 format:                 # what prep.py makes every library file look like
   width: 1920
   height: 1080

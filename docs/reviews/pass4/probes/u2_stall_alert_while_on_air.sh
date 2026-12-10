@@ -12,7 +12,7 @@
 # Container playout-review, removed at the end. Temporary files under docs/reviews/pass4/scratch/.
 # Run from the repo root: bash docs/reviews/pass4/probes/u2_stall_alert_while_on_air.sh   (about 6 minutes)
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 mkdir -p "$ROOT/review/pass4/scratch"
 T=$(mktemp -d -p "$ROOT/review/pass4/scratch")
 cleanup() { docker rm -f playout-review >/dev/null 2>&1; rm -rf "$T"; }

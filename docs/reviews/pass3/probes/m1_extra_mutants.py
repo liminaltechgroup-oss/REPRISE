@@ -18,7 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 S, W = "playout/scheduler.py", "playout/watchdog.py"
 MUTANTS = [
     ("simulate ignores the count rule", S,

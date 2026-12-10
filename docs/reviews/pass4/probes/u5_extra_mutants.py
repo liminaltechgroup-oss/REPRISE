@@ -17,7 +17,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 SCRATCH = ROOT / "review" / "pass4" / "scratch"
 S, W, P = "playout/scheduler.py", "playout/watchdog.py", "playout/prep.py"
 MUTANTS = [

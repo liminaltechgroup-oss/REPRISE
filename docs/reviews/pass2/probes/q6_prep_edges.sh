@@ -11,7 +11,7 @@
 #   g. master whose first video stream is a cover picture (MP4 attached_pic) and second is the video
 # Needs ffmpeg/ffprobe. Writes only to a temporary folder. Run from the repo root.
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/st/library" "$T/st/media" "$T/m"
 printf "paths:\n  library_root: library\n" > "$T/st/config.yaml"

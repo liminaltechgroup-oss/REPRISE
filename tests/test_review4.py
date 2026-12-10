@@ -53,6 +53,18 @@ class U1ClosedFilesAreNamedTests(unittest.TestCase):
             finally:
                 closed.chmod(0o644)
 
+    def test_a_missing_file_is_named_by_the_length_check(self):
+        """Added after the documentation audits of 2026-12-10: the README says --durations names each one."""
+        with tempfile.TemporaryDirectory() as folder:
+            config = make_station(folder)
+            (Path(folder) / "library" / "e1.mp4").unlink()
+            measured, problems = s.check_durations(config)
+            self.assertEqual(measured, 3)                    # the missing file is counted, not passed over
+            self.assertIn("episode e1: e1.mp4 is missing from", problems[0])
+            code, _out, err = run_cli(s, "--config", config, "check", "--durations")
+            self.assertNotEqual(code, 0)
+            self.assertIn("episode e1: e1.mp4 is missing", err)
+
     def test_run_sh_gives_the_engine_the_groups_of_the_user_and_shows_its_view(self):
         text = (ROOT / "scripts" / "run.sh").read_text(encoding="utf-8")
         self.assertEqual(text.count('"${RIGHTS[@]}"'), 2)                 # the check and the engine itself

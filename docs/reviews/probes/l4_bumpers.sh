@@ -4,7 +4,7 @@
 # with prep standby, so they match the stream format) and runs the engine for 90 s to a file.
 # Needs scripts/dev/make_demo.sh first. Container: playout-review. Run from the repo root.
 set -u
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 [ -f "$ROOT/demo/catalog.yaml" ] || { echo "run scripts/dev/make_demo.sh first" >&2; exit 1; }
 T=$(mktemp -d); ST="$T/station"
 trap 'docker rm -f playout-review >/dev/null 2>&1; rm -rf "$T"' EXIT

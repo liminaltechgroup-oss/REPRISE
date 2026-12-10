@@ -13,4 +13,4 @@ echo "docker run with journald and run.sh's log options: exit $?: $(tr '\n' ' ' 
 docker run --rm --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 python:3.10-slim true > /tmp/q14.$$ 2>&1
 echo "the same with json-file: exit $?"
 rm -f /tmp/q14.$$
-echo "run.sh order: $(grep -n 'docker rm -f "\$NAME"' "$(dirname "$0")/../../../scripts/run.sh" | cut -d: -f1) (remove the old engine) before $(grep -n '^docker run -d' "$(dirname "$0")/../../../scripts/run.sh" | cut -d: -f1) (create the new one)"
+echo "run.sh order: $(grep -n 'docker rm -f "\$NAME"' "$(dirname "$0")/../../../../scripts/run.sh" | cut -d: -f1) (remove the old engine) before $(grep -n '^docker run -d' "$(dirname "$0")/../../../../scripts/run.sh" | cut -d: -f1) (create the new one)"

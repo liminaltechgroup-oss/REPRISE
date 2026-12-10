@@ -14,6 +14,7 @@ Commands:
   aired ID      the engine reports that an episode has started playing
   engine-start  the engine reports that it has (re)started
   check         verify config, catalog and library; exit 0 only if a stream could run
+  fix-clock     after the clock ran ahead: re-date history entries dated in the future
   history       print what aired
   report        summarize the last N hours (repeats inside the window should be 0)
   simulate      run the rules for N simulated days without touching history
@@ -1087,6 +1088,9 @@ def check_durations(config_path: Path) -> tuple[int, list]:
             problems.append(f"episode {episode.id}: {episode.file} cannot be read as a media file: this user "
                             "may not open it (check the file's owner and permissions; the engine runs as "
                             "the user who started it)")
+        elif episode not in playable:
+            problems.append(f"episode {episode.id}: {episode.file} is missing from {settings.library_root}, so it "
+                            "cannot be read as a media file (prepare it again, or set enabled: false)")
     closed = len(problems)
     for episode in playable:
         real = file_seconds(settings.library_root / episode.file)

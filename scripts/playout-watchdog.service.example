@@ -2,17 +2,18 @@
 # /etc/systemd/system/playout-watchdog.service, set the three paths and the user, then:
 #   sudo systemctl daemon-reload && sudo systemctl enable --now playout-watchdog
 [Unit]
-Description=Playout watchdog
+Description=REPRISE watchdog
 After=docker.service network-online.target time-sync.target
 Wants=network-online.target time-sync.target
 
 [Service]
 # The same user that ran scripts/run.sh, so the engine and the watchdog can both write the history file.
+# That user must be allowed to use Docker (on most systems: in the docker group).
 User=YOUR_USER
-# Optional settings (ALERT_WEBHOOK, YOUTUBE_API_KEY, YOUTUBE_VIDEO_ID, ...) go in this file,
+# Settings (ALERT_WEBHOOK, without which nobody is alerted; YOUTUBE_API_KEY, YOUTUBE_VIDEO_ID, ...) go in this file,
 # one NAME=value per line, readable only by YOUR_USER:
 EnvironmentFile=-/path/to/station/watchdog.env
-ExecStart=/usr/bin/python3 /path/to/playout/playout/watchdog.py --config /path/to/station/config.yaml
+ExecStart=/usr/bin/python3 /path/to/REPRISE/playout/watchdog.py --config /path/to/station/config.yaml
 Restart=always
 RestartSec=10
 

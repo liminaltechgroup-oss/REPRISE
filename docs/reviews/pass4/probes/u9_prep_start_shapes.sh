@@ -8,7 +8,7 @@
 # Small output format for speed. Temporary files under docs/reviews/pass4/scratch/.
 # Run from the repo root: bash docs/reviews/pass4/probes/u9_prep_start_shapes.sh   (about 1 minute)
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 T=$(mktemp -d -p "$ROOT/review/pass4/scratch"); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/station/library" "$T/m"
 cat > "$T/station/config.yaml" <<'EOC'

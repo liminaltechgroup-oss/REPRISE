@@ -12,7 +12,7 @@
 # Temporary files under docs/reviews/pass4/scratch/. Run from the repo root:
 #   bash docs/reviews/pass4/probes/u6_link_walker_shapes.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 mkdir -p "$ROOT/review/pass4/scratch"
 T=$(mktemp -d -p "$ROOT/review/pass4/scratch")
 trap 'rm -rf "$T"' EXIT

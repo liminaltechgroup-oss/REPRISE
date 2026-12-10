@@ -10,7 +10,7 @@
 # For each: prep's exit code, its last message, and the lengths of the prepared file.
 # Run from the repo root: bash docs/reviews/pass3/probes/h1_prep_master_shapes.sh   (about 5 minutes)
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/station/library" "$T/m"
 cat > "$T/station/config.yaml" <<'EOF'

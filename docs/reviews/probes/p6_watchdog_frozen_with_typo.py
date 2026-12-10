@@ -13,7 +13,7 @@ Run from the repo root: python3 docs/reviews/probes/p6_watchdog_frozen_with_typo
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from playout import watchdog as w  # noqa: E402
 

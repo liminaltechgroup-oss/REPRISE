@@ -5,7 +5,7 @@
 # Starts the real engine through scripts/run.sh under the name playout-review on a copy of demo/,
 # then removes it. Needs demo/ and the "playout" image. Run from the repo root.
 set -u
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 [ -d "$ROOT/demo/library" ] || { echo "run scripts/dev/make_demo.sh first"; exit 1; }
 T=$(mktemp -d); trap 'docker rm -f playout-review >/dev/null 2>&1; rm -rf "$T"' EXIT
 cp -r "$ROOT/demo" "$T/station"; rm -f "$T/station/state/"* "$T/station/out/"* 2>/dev/null

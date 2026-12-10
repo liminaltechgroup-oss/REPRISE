@@ -12,7 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 SCRATCH = ROOT / "review" / "pass7" / "scratch"
 S = "playout/scheduler.py"
 MUTANTS = [

@@ -5,7 +5,7 @@
 # Mounts exactly what scripts/run.sh mounts. Needs scripts/dev/make_demo.sh first. Container: playout-review.
 # Run from the repo root: bash docs/reviews/probes/l1_outside_paths.sh
 set -u
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 [ -f "$ROOT/demo/catalog.yaml" ] || { echo "run scripts/dev/make_demo.sh first" >&2; exit 1; }
 T=$(mktemp -d); ST="$T/station"; mkdir -p "$ST/media" "$ST/state"
 trap 'docker rm -f playout-review >/dev/null 2>&1; rm -rf "$T"' EXIT

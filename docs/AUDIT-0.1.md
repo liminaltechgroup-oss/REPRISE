@@ -1,5 +1,8 @@
 # Playout 0.1 - Code Audit
 
+> HISTORY. This describes version 0.1, under the working name Playout. Some statements here were
+> later found wrong. The current record is docs/AUDIT-0.3.md.
+
 - Date: 2026-12-08. Scope: commit of version 0.1 (scheduler, prep, watchdog, engine script, run script, tests).
 - Verdict: 0 critical, 3 high, 8 medium, 9 low. Do not hand 0.1 to anyone to run a public stream until the
   high findings and M1 to M4 are fixed. The core scheduling rules held up: 13 of the 15 mutants aimed at them were caught, and the other 2 are harmless (L9).

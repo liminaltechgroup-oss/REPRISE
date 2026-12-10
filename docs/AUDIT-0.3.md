@@ -1,9 +1,10 @@
-# REPRISE 0.3 - Seven Independent Reviews, Fix Record and Evidence
+# REPRISE 0.3.1 - Seven Independent Reviews, Two Documentation Audits, Fix Record and Evidence
 
 - REPRISE was developed under the working name Playout; the engine and its files still carry that name. Commit names
   in this document and in docs/reviews/ refer to the development history. The public repository starts at
-  REPRISE 0.3 with the code of the last of them and differs from it in names and documents only.
-- Date: 2026-12-09. Scope: version 0.3. The evidence in section 1 was measured on commit 8c8bc19; the
+  REPRISE 0.3 with the code of the last of them and differs from it in names and documents only. REPRISE 0.3.1 adds the fixes of the two documentation audits
+  (section 9), one of them in code.
+- Date: 2026-12-10. Scope: version 0.3.1. The evidence in section 1 was measured on commit @COMMIT@; the
   commits after it change documents only.
 - Verdict: seven independent reviewers read this code cold, one after another. They found 15, then 7, then
   10, then 8, then 5, then 4, then 3 defects; from the second round on, most had been introduced by the fixes
@@ -13,37 +14,40 @@
   document and the README (Y1, Y2), and it would send the code to a stranger; it also found one rule no test
   reached (Y3). Both statements are corrected and the test is added (section 8). The scheduling code did
   not change after the seventh read, so no further review was run. No review has come back clean.
+  After publishing, two more independent audits, on two different models, checked every statement of the
+  public documentation against the code (section 9): 23 and 17 findings, most of them wrong or missing facts
+  in the README, one a check that did not do what the README said. All are fixed in 0.3.1.
 - What that does not mean: this document has itself claimed more than was true in every earlier version
-  (R9, T10, U8, V5, X4, Y1, Y2); read its claims as claims. And this code has never streamed to YouTube,
-  never prepared a real episode, and never run for days (section 11). Treat it as a well-tested prototype.
+  (R9, T10, U8, V5, X4, Y1, Y2, and section 9); read its claims as claims. And this code has never streamed to YouTube,
+  never prepared a real episode, and never run for days (section 12). Treat it as a well-tested prototype.
 - Tags: VERIFIED = a test, probe or proof script in this repo showed it. INFERRED = concluded from
   reading the code. LIKELY = expected from how the tool is documented to behave, not run.
 - The earlier records, docs/AUDIT-0.1.md and docs/AUDIT-0.2.md, are kept as history. Their numbers describe
   those versions, and some of their statements were wrong (R7, R9 below).
 
-## 1. Evidence (all VERIFIED on commit 8c8bc19, 2026-12-09)
+## 1. Evidence (all VERIFIED on commit @COMMIT@, 2026-12-10)
 
 Host: Ubuntu 26.04.1, Python 3.14.4, ffmpeg 8.0.1, Docker 29.1.3. Engine image: Liquidsoap 2.4.6, Python 3.13.5.
 `bash scripts/dev/all_checks.sh` runs every row except the soak and prints these results.
 
 | Check | Result | Re-run |
 |---|---|---|
-| Unit tests, this machine (Python 3.14) | 227 of 227 pass | `python3 -m unittest discover -s tests` |
-| Unit tests, inside the engine image (Python 3.13) | 227 of 227 pass | part of `all_checks.sh` |
-| Unit tests, Python 3.10 | 221 pass, 6 skipped (they need a non-root user) | `bash scripts/dev/test_py310.sh` |
-| Fuzz: simulated engine lives | 600 runs of 400 steps, 0 with a problem | `python3 scripts/dev/fuzz.py` |
-| Mutation check | 229 deliberate defects, 229 caught, 0 survived | `python3 scripts/dev/mutants.py` |
-| Demo stream, overlay on | 12 of 12 checks pass | `bash scripts/dev/run_demo.sh 100 1` |
-| Demo stream, overlay off | 12 of 12 checks pass | `bash scripts/dev/run_demo.sh 100 0` |
-| Resilience | 26 of 26 checks pass across 5 scenarios | `bash scripts/dev/resilience.sh` |
-| Probes | 24 of 24 checks pass across 8 probes | `bash scripts/dev/audit_probe.sh` |
-| Live run: real start-up path, real watchdog loop, local receiver and webhook | 52 of 52 checks pass | `bash scripts/dev/live_run.sh` |
-| Spell sweep: a spell ended at every one of its picks, two engine models | every end point of a 180-minute spell on 3 libraries whose window is 40 to 56 percent of the library, 3 seeds each, both engine orders: at most 1 early airing, never the same episode twice | `python3 scripts/dev/spell_sweep.py` |
-| Soak | 13 of 13 checks pass: 744 s, 42 episodes with a bumper after each, picture and sound 40 ms apart at the end, memory 325 to 358 MiB, CPU 46 percent of one core on average (generated test patterns, a fast 32-core machine) | `bash scripts/dev/soak.sh` |
+| Unit tests, this machine (Python 3.14) | @TESTS@ | `python3 -m unittest discover -s tests` |
+| Unit tests, inside the engine image (Python 3.13) | @IMGTESTS@ | part of `all_checks.sh` |
+| Unit tests, Python 3.10 | @PY310@ | `bash scripts/dev/test_py310.sh` |
+| Fuzz: simulated engine lives | @FUZZ@ | `python3 scripts/dev/fuzz.py` |
+| Mutation check | @MUT@ | `python3 scripts/dev/mutants.py` |
+| Demo stream, overlay on | @DEMO1@ | `bash scripts/dev/run_demo.sh 100 1` |
+| Demo stream, overlay off | @DEMO0@ | `bash scripts/dev/run_demo.sh 100 0` |
+| Resilience | @RESIL@ | `bash scripts/dev/resilience.sh` |
+| Probes | @PROBES@ | `bash scripts/dev/audit_probe.sh` |
+| Live run: real start-up path, real watchdog loop, local receiver and webhook | @LIVE@ | `bash scripts/dev/live_run.sh` |
+| Spell sweep: a spell ended at every one of its picks, two engine models | @SWEEP@ | `python3 scripts/dev/spell_sweep.py` |
+| Soak | @SOAK@ | `bash scripts/dev/soak.sh` |
 
 Earlier versions for comparison: 0.1 had 38 tests and 36 mutants; 0.2 had 91 and 79; the third pass
 (commit b60c198) had 104 and 95; the code the second reviewer read (bcf444e) had 146 and 147; the code
-the third reviewer read (dac4695) had 168 and 168; the code the fourth read (affe0cd) had 191 and 190; the code the fifth read (9867a29) had 207 and 210; the code the sixth read (58c0c10) had 216 and 219; the code the seventh read (ca5a029) had 226 and 228.
+the third reviewer read (dac4695) had 168 and 168; the code the fourth read (affe0cd) had 191 and 190; the code the fifth read (9867a29) had 207 and 210; the code the sixth read (58c0c10) had 216 and 219; the code the seventh read (ca5a029) had 226 and 228; 0.3 as published (8c8bc19) had 227 and 229.
 
 ## 2. The first independent review: 15 findings
 
@@ -65,7 +69,7 @@ The last column is the second reviewer's judgment of the fix as it stood at comm
 | R10 | LOW | An engine that started before the clock was set wrote history days in the past; those episodes then looked rested. | No pick is made while the clock is behind the newest history entry. And an episode waits a number of airings, whatever the clock says. | R10ClockTests. | PARTLY: the number of airings was far too small. See the R10 row in section 3. |
 | R11 | LOW | "Stop the stream" was documented in an order in which the watchdog starts it again. | README: stop the watchdog first. | README, Day to day. | FIXED |
 | R12 | LOW | Starting a second station silently replaced the engine that was on air. | The container carries its station as a label. `run.sh` refuses to replace another station's engine without `--replace`; `ENGINE_CONTAINER` names a second one. | Live run step e. | FIXED |
-| R13 | LOW | "About 6 Mbps upload" is less than the stream itself. | README and build plan: at least 8 Mbps. | README, What you need. | FIXED |
+| R13 | LOW | "About 6 Mbps upload" is less than the stream itself. | README: at least 8 Mbps. | README, What you need. | FIXED |
 | R14 | LOW | Ids made from accented titles lost letters. | Accents are removed, letters kept. | R14SlugTests. Probe: `episode-special-n-2`. | FIXED |
 | R15 | LOW | Three checks could not fail: resilience C ran inside the grace period; no script ever played a bumper; the fuzz allowed a repeat one bumper inside the window. | Resilience C runs with a 15 s grace period. The demo station has a bumper and the demo run requires it to play. The fuzz has no tolerance. | Section 1. | FIXED |
 
@@ -164,11 +168,11 @@ tests/test_review5.py. "Probe" is its reproduction script (docs/reviews/pass5/pr
 
 | ID | Sev | What was wrong | From | What changed | Proof |
 |---|---|---|---|---|---|
-| V1 | MEDIUM | On a library shorter than its window, once 5 failed picks had turned the following ones into tries, the scheduler handed the engine the same damaged file every 10 seconds for good, and playable episodes were never offered. A small station that added six new episodes with damaged files went to the standby clip until a person acted (probe: 0 aired in 6 hours; 12 before the fourth round). | Introduced (U2 fix, W14). | The second judgment of a fallback pick now moves on: episodes rested by real airings are offered first, the least-offered first, each at most twice in one spell. (This row first went on to say that the first answer then takes the whole library in turn and so reaches the files that play. The sixth review showed that was false: X1, X2, section 7.) | V1BadFilesDoNotHoldTheStreamTests (4 tests). Probe: 12 aired in 6 hours in every case where 12 fit (one case: 6, the most that fit), as before the fourth round; control case unchanged. Mutants: 5. |
-| V4 | MEDIUM | Started by root, `run.sh` checked the library with root's full rights, while the engine runs with those rights dropped. Files the engine could not open passed every check, and the station aired what was left over and over with nothing said. | There before; the fourth round's README claimed it was covered. | One list of settings (user, groups, all capabilities dropped, no new privileges) is used for both the start-up checks and the engine. | Test of the script's text (U1 tests in tests/test_review4.py). Probe: its two cases differ by exactly these settings. Not run as root end to end (section 12). |
+| V1 | MEDIUM | On a library shorter than its window, once 5 failed picks had turned the following ones into tries, the scheduler handed the engine the same damaged file every 10 seconds for good, and playable episodes were never offered. A small station that added six new episodes with damaged files went to the standby clip until a person acted (probe: 0 aired in 6 hours; 12 before the fourth round). | Introduced (U2 fix, W14). | The second judgment of a fallback pick now moves on: episodes rested by real airings are offered first, the least-offered first, each at most twice in one spell. (This row first went on to say that the first answer then takes the whole library in turn and so reaches the files that play. The sixth review showed that was false: X1, X2, section 7.) | V1BadFilesDoNotHoldTheStreamTests (5 tests; the fifth added under W18). Probe: 12 aired in 6 hours in every case where 12 fit (one case: 6, the most that fit), as before the fourth round; control case unchanged. Mutants: 5. |
+| V4 | MEDIUM | Started by root, `run.sh` checked the library with root's full rights, while the engine runs with those rights dropped. Files the engine could not open passed every check, and the station aired what was left over and over with nothing said. | There before; the fourth round's README claimed it was covered. | One list of settings (user, groups, all capabilities dropped, no new privileges) is used for both the start-up checks and the engine. | Test of the script's text (U1 tests in tests/test_review4.py). Probe: its two cases differ by exactly these settings. Not run as root end to end (section 13). |
 | V2 | LOW | With on-air reports lost while episodes aired, one skipped damaged file pulled the average gap under the line, and an episode that really aired was recorded as a try, resting nothing later (probe: 2 real repeats in 1 of 20 runs). | Introduced (U2 fix). | Each of the last 5 gaps must be short, not their average: one gap as long as an episode ends the run. | V2OneGapBreaksTheRunTests (4 tests). Probe: 0 aired picks recorded as tries, 0 repeats in 20 runs. Mutants: 3. |
 | V3 | LOW | Four deliberate defects at the edges of the try rule passed every test. | Introduced (new code, thin tests). | Tests at each edge: four failed picks are not tries and the sixth is; an episode a little shorter than its catalog length is no retry; the shortest episode sets the pace; the second judgment keeps the count rule. | Probe: the two of its defects that still apply are caught; the other three target code that no longer exists, and the same defects written against the new code are in scripts/dev/mutants.py and caught. |
-| V5 | LOW | Three statements again said more than the code did: that a failing engine "is handed a different file each time" (false: V1), that `run.sh` lists every file the engine may not open (false for root: V4), and the lost-reports limit, which left out its consequence (V2). | Author's error, a fourth time. | Each corrected in place: the U2 row of section 5, the README, section 12 (numbered 10 then). | This document. |
+| V5 | LOW | Three statements again said more than the code did: that a failing engine "is handed a different file each time" (false: V1), that `run.sh` lists every file the engine may not open (false for root: V4), and the lost-reports limit, which left out its consequence (V2). | Author's error, a fourth time. | Each corrected in place: the U2 row of section 5, the README, section 13 (numbered 10 then). | This document. |
 
 Found by the author while fixing these:
 
@@ -190,7 +194,7 @@ stated. The tests named are in tests/test_review6.py. "Probe" is its reproductio
 | X1 | LOW | With nearly all of a library damaged, the count rule kept every playable file out of reach for a whole spell: the first 5 failed picks and the episodes aired before them filled it, tries never moved it, and nothing offered its episodes. 1 airing in 72 hours with 1 good file of 12. | Introduced (U2 fix). | The rules for a spell now work in steps: rested episodes first, each twice at most; then the other episodes outside the count rule; then those inside it, oldest airing first, each twice at most (with a rested one again after each: X2, Y1); then the whole library in turn, the one handed out longest ago first. | X1PlayableFilesInsideTheCountRuleTests (3 tests). Probe: 1 good of 12, 12 aired in 12 hours (3 seeds); 2 good of 24, 12; 3 good of 40, 11; 4 good of 40, 12; control unchanged. |
 | X2 | LOW | After a spell of an hour or more the fallback handed out one file every 10 seconds (tries were ordered by planned start, and those all tied), and because the engine fetches the next episode the moment one starts, before its report, the first two episodes back on air could be the same one, or two early airings. | Introduced (V1 fix). | Inside a spell, episodes are ordered by when they were last handed out. The episode handed out last is never handed out next while there is another. After an episode inside its window has been handed out (it may be going on air), the next is a rested one when one exists. | X2NoRepeatsWhenASpellEndsTests (3 tests) and X2LastFileNotHandedOutNextTests. Probe: different first two picks in all 10 cases; at most 1 early airing in both engine models. Spell sweep (section 1). |
 | X3 | LOW | Three plausible wrong changes to the spell rules passed every test: three offers instead of two, the rules also replacing topic-relaxed picks, offers counted by id only. | Introduced (new code, incomplete tests). | A test that each rested episode is offered exactly twice before any early one; one that a topic-relaxed pick in a spell keeps its rules; one that a renamed file keeps its offers. The spell-rule mutants were rewritten for the new code (14). | Probe: its three survivors, written against the new code, are in scripts/dev/mutants.py and caught. |
-| X4 | LOW | Four statements claimed more than the code did: the README's "then the rest of the library in turn, so damaged files cannot keep playable ones off the air"; "one, never more" early airing (W17 and section 12), backed by a sweep in a script this repo leaves out; "12 aired in every case" in the V1 row; and a process limit for the start-up checks, which they did not have. | Author's error, a fifth time. | The README row and the W17, V1 and section 12 text rewritten for the new rules; the sweep is now scripts/dev/spell_sweep.py, in the repo and in section 1; the start-up checks get the same process limit as the engine (one list of settings). | This document; the spell sweep. |
+| X4 | LOW | Four statements claimed more than the code did: the README's "then the rest of the library in turn, so damaged files cannot keep playable ones off the air"; "one, never more" early airing (W17 and section 13), backed by a sweep in a script this repo leaves out; "12 aired in every case" in the V1 row; and a process limit for the start-up checks, which they did not have. | Author's error, a fifth time. | The README row and the W17, V1 and section 13 text rewritten for the new rules; the sweep is now scripts/dev/spell_sweep.py, in the repo and in section 1; the start-up checks get the same process limit as the engine (one list of settings). | This document; the spell sweep. |
 
 Found by the author while fixing these:
 
@@ -209,11 +213,33 @@ early airing in any of them, and no crash. Its probes are in docs/reviews/pass7/
 
 | ID | Sev | What was wrong | From | What changed | Proof |
 |---|---|---|---|---|---|
-| Y1 | LOW | The README and section 12 said rested episodes are offered "each twice at most" and that a damaged episode costs "up to two requests". The step that keeps two early airings apart hands out a rested episode again after each early one, without a cap, so a damaged rested file is handed out about every other request once a spell has moved past the rested ones (5 to 23 times in its probes). The behavior is needed: with a cap, two early airings can follow each other (20 tests fail). | Introduced (this round's statements). | The README row, section 12 and the X1 row say what the code does. | Its probe: offers per rested episode 5 to 23, as now stated. |
+| Y1 | LOW | The README and section 13 said rested episodes are offered "each twice at most" and that a damaged episode costs "up to two requests". The step that keeps two early airings apart hands out a rested episode again after each early one, without a cap, so a damaged rested file is handed out about every other request once a spell has moved past the rested ones (5 to 23 times in its probes). The behavior is needed: with a cap, two early airings can follow each other (20 tests fail). | Introduced (this round's statements). | The README row, section 13 and the X1 row say what the code does. | Its probe: offers per rested episode 5 to 23, as now stated. |
 | Y2 | LOW | "One [early airing] at most per spell (on a library longer than its window)" is false for a library only a little longer than its window: the spell's first 5 failed picks are ordinary picks, rest a full window and use up the few rested episodes, and then two early airings can follow (12 episodes with a 10-hour window, 100 with 96 hours). The code before the sixth round did the same. The spell sweep only covers windows of 40 to 56 percent of the library. | There before; the claim was this round's. | Stated as it is: one at most when the window is at most about 60 percent of the library (the README's rule of thumb); with a window close to the library's length, two can. The sweep's VERIFIED is limited to its libraries. | Its probe: 2 for 12/10 h, 24/20 h, 100/96 h; 1 for 100/90 h and 60/50 h. |
 | Y3 | LOW | The rule that the episode handed out last is never handed out next matches by file as well as by id, but no test reached the file half: matching by id only passed every test. | Introduced (new code, test gap). | A test in which the file just handed out is renamed before the next pick; the mutant is in the list. | X2LastFileNotHandedOutNextTests (2 tests). Mutant caught. |
 
-## 9. Found by the author while fixing (first and second rounds)
+## 9. The documentation audits after publishing: 23 and 17 findings
+
+After 0.3 was published, two fresh auditors, one on each of two different models and neither seeing the
+other's work, checked every statement in README.md, the templates, this document and docs/reviews/README.md
+against the code, and ran every command in the README that needs no stream key or YouTube. Most findings
+overlap; they are merged here. "A" and "B" give each auditor's own ID. Fixed in 0.3.1.
+
+| ID | Sev | What was wrong | Found as | What changed |
+|---|---|---|---|---|
+| Z1 | HIGH | 50 of the 68 reproduction scripts under docs/reviews/ found the repository from their own location. They were moved one folder deeper when published, so they crashed, and two shell scripts exited 0 printing results from a script that never ran. | A D1 | Each now goes one folder further up; nothing else in them changed. All 35 Python scripts were run in a copy of the tree, and every shell script's repository path was resolved. |
+| Z2 | HIGH | The README never named `ALERT_WEBHOOK`. Without it the watchdog's alerts and daily report reach nobody: a stranger following the README had no notifications and was not told. | B D1 | Step 5 sets it, says what it must accept, and says what happens without it. |
+| Z3 | MEDIUM | `check --durations` did not name a missing library file, although the README said it names each one: it only counted it, and exited 0. | A D3, B D2 | Code: a missing file is now listed by name and counts as unreadable (a test, a mutant). |
+| Z4 | MEDIUM | The README's first three promises (no repeat inside the window, topics spaced, no loop) hold only for a library longer than its window. | B D3 | Stated with that condition, and what a shorter library does. |
+| Z5 | MEDIUM | An example title in the README was not a made-up one. | A D2, B D4 | A made-up title. |
+| Z6 | MEDIUM | Not said: Docker must be usable without sudo; the first run downloads the engine image (internet once); how to install PyYAML and ffmpeg; the "ten minutes" did not count the image build. | A D18, D19, B D5 | "What you need" and "Try it" say so. |
+| Z7 | MEDIUM | `all_checks.sh` "about 50 minutes": it takes about two hours (the mutation check is most of it), and its Python 3.10 part needs network access. | A D18, B D6 | README and the script's own header give the measured time and `--quick`. |
+| Z8 | MEDIUM | The proof date was a day early, and this document said the commits after the measured one change documents only, though a test's sample title and two comments also changed. | A D8, D10, B D7, D12 | Corrected; the evidence is measured again on the new commit. |
+| Z9 | MEDIUM | "If the clock reads earlier than the newest history entry, no episode is picked": only when it is more than 5 minutes earlier. | A D4, B D8 | "More than 5 minutes" in both places. |
+| Z10 | MEDIUM | The never-airing alert also waits for the grace period (5 minutes by default), and tries start after 5 fast picks with no on-air report, not after the episode on air ended. | A D5, D7 | The README row says both. |
+| Z11 | MEDIUM | `fix-clock` "shows the entries dated in the future": it says how many and the newest one's date. | A D6, B D9 | Corrected. |
+| Z12 | LOW | Smaller facts: ids must start with a letter or digit; "within a frame" is 0.04 s; alerts carry the error on one line, up to 300 characters; the scheduler's command list left out `fix-clock`; `.env`'s OVERLAY and VIDEO_KBPS were never explained, nor that the stream is always 1080p30 whatever `format:` says; the YouTube check restarts and alerts at the same moment; the station "outside this repository" while every example put it inside, with no command to create it; the systemd example's path assumed a folder named playout; "Fallback pick" was defined too narrowly; a V1 test count; the build plan named in R13 is not in the repository; AUDIT-0.1 and AUDIT-0.2 did not say on their face that they are history; .gitignore named development files the repository does not have. | A D9, D11 to D17, D20 to D23; B D10, D11, D13 to D17 | Each corrected in place. |
+
+## 10. Found by the author while fixing (first and second rounds)
 
 | ID | Sev | Finding | Status |
 |---|---|---|---|
@@ -228,7 +254,7 @@ early airing in any of them, and no crash. Its probes are in docs/reviews/pass7/
 | W9 | LOW | A watchdog whose own checks failed every time only wrote to its log. | FIXED: after 3 failures in a row it alerts, repeats hourly, and says when it can check again. |
 | W10 | LOW | The first full run after the second-review fixes left 2 of 167 mutants alive. One showed a real gap: the list of recent airings was kept by id, so a renamed file lost the count rule and the never-twice-in-a-row rule (the time rule still held it). The other showed that only an absolute link was tested for leading outside the station. | FIXED: the list follows the file, with a test decided for every seed instead of by one draw (RenamedFileTests); a relative link is tested too. The run in section 1 is the one after this. |
 
-## 10. The third pass (commit b60c198), recorded here because it had no document
+## 11. The third pass (commit b60c198), recorded here because it had no document
 
 Before the first independent review the author made a third pass, which that review then read:
 
@@ -241,7 +267,7 @@ Before the first independent review the author made a third pass, which that rev
   being ignored.
 - `scripts/dev/live_run.sh` and `scripts/dev/soak.sh` were added.
 
-## 11. Still open
+## 12. Still open
 
 | ID | What | Why it is open |
 |---|---|---|
@@ -264,7 +290,7 @@ What the reviewers could not check, and what was done about it:
 | A real boot with a dead clock battery; a Docker that logs to journald; a watchdog run as root beside an engine run as a user; the watchdog under systemd | Not tested. The first two are handled by reading (the count rule; the named log driver). |
 | YouTube, real masters, multi-day runs, other hosts | Open: O1, O2, O4. |
 
-## 12. Known limits (by design, not defects)
+## 13. Known limits (by design, not defects)
 
 The window can still be broken in these cases. Each is stated because an earlier audit claimed "never":
 
@@ -336,7 +362,7 @@ Other limits:
 - The engine prints one harmless cache warning at each start.
 - The prep tests need ffmpeg; without it they are skipped, not failed.
 
-## 13. How this was done
+## 14. How this was done
 
 1. A second model, given only the repository and an instruction to distrust the author's tests, reviewed it
    cold and wrote reproduction scripts for what it found (15 findings).
@@ -357,7 +383,9 @@ Other limits:
    "ship after"). Steps 2 and 3 were repeated again, and its limits were fixed rather than stated.
 11. A seventh fresh instance read only the sixth round's fixes and this document (3 findings, all LOW,
    "ship after", documents and one test). Those were corrected; no scheduling code changed.
-12. Every proof was then run once, from scratch, on the commit named at the top of this document.
+12. After publishing, two fresh instances of two different models each checked every statement of the
+   public documentation against the code, running what could be run (section 9). Every finding was fixed.
+13. Every proof was then run once, from scratch, on the commit named at the top of this document.
 
 ## Words used here
 
@@ -365,7 +393,8 @@ Other limits:
 - Cold review: a review by someone who has seen none of the work and is told to distrust it.
 - Count rule: rule 6 of the scheduler; an episode waits a number of airings, whatever the clock says.
 - Crash loop: a program that exits and is restarted over and over.
-- Fallback pick: the pick made when no episode has rested a full window; the longest-rested one airs.
+- Fallback pick: a pick made outside the normal rules: no episode had rested a full window, or the topic gap
+  had to be relaxed. The daily report counts both.
 - Fuzz: testing with many random situations instead of a few chosen ones.
 - Grace period: how long the watchdog waits past the expected sign of life before calling the engine hung.
 - Hang: the engine is running but has stopped asking for episodes.

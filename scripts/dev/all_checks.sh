@@ -1,6 +1,7 @@
 #!/bin/bash
 # Every check in one run, on the code as it is now. One result line per part; exit code 0 only if
-# all pass. Takes about 50 minutes on a fast machine (the mutation check is most of it).
+# all pass. Takes about two hours on a fast machine (116 minutes on a 32-core one, 83 of them the mutation
+# check); --quick leaves the mutation check out (about 20 minutes).
 # Needs Docker, ffmpeg and network access (for the Python 3.10 part only).
 # Usage: bash scripts/dev/all_checks.sh [--quick]     --quick leaves out the mutation check
 cd "$(dirname "$0")/../.." || exit 1
