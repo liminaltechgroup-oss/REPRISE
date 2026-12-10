@@ -1,4 +1,4 @@
-"""Behavior contract added after the re-reads of the 0.3.1 documentation fixes (Z15, Z17, Z18, Z22, Z24 to Z27).
+"""Behavior contract added after the re-reads of the 0.3.1 documentation fixes (Z15, Z17, Z18, Z22, Z24 to Z27, Z31 to Z34).
 
 See docs/AUDIT-0.3.md, section 9.
 """
@@ -73,6 +73,11 @@ def path_methods_raising_under(folder_name, below):
             return _original(self, *args, **kwargs)
         patches.append(mock.patch.object(Path, name, answer))
     return patches
+
+
+def no_proxy_for_the_receiver():
+    """urllib takes a proxy from the environment; the local receiver must be reached directly (Z34)."""
+    return mock.patch.dict(os.environ, {"no_proxy": "127.0.0.1", "NO_PROXY": "127.0.0.1"})
 
 
 class Receiver:
@@ -188,7 +193,7 @@ class Z15AlertsNameTheirSenderTests(unittest.TestCase):
     def test_an_alert_carries_a_named_user_agent_and_the_content_body(self):
         receiver = Receiver()
         try:
-            with mock.patch.object(w, "log") as log:
+            with mock.patch.object(w, "log") as log, no_proxy_for_the_receiver():
                 w.send_alert(receiver.url + "/hook", "engine down")
             self.assertEqual(len(receiver.requests), 1)
             method, path, headers, body = receiver.requests[0]
@@ -205,7 +210,7 @@ class Z24AlertAnsweredByARedirectTests(unittest.TestCase):
     def test_a_redirect_is_reported_as_not_delivered_and_not_followed(self):
         receiver = Receiver()
         try:
-            with mock.patch.object(w, "log") as log:
+            with mock.patch.object(w, "log") as log, no_proxy_for_the_receiver():
                 w.send_alert(receiver.url + "/moved", "engine down")
             self.assertEqual([(m, p) for m, p, _h, _b in receiver.requests], [("POST", "/moved")])
             lines = [call.args[0] for call in log.call_args_list]
@@ -303,6 +308,33 @@ class Z26FoldersAndFilesThisUserMayNotUseTests(unittest.TestCase):
             finally:
                 catalog.chmod(0o644)
 
+    def test_a_standby_clip_this_user_may_not_read_is_named(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config = make_clip_station(folder)
+            standby = Path(folder) / "media" / "standby.mp4"
+            standby.chmod(0o000)
+            try:
+                code, _out, err = run_cli(s, "--config", config, "check")
+                self.assertEqual(code, 2)
+                self.assertIn("standby clip cannot be read by this user", err)
+            finally:
+                standby.chmod(0o644)
+
+    def test_prep_refuses_a_library_folder_it_may_not_write_before_encoding(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config = make_clip_station(folder)
+            master = Path(folder) / "new.mp4"
+            make_clip(master)
+            library = Path(folder) / "library"
+            library.chmod(0o555)
+            try:
+                with mock.patch.object(prep, "measure_loudness", side_effect=AssertionError("encoding began")):
+                    code, _out, err = run_cli(prep, "--config", config, "add", str(master))
+                self.assertEqual(code, 2)
+                self.assertIn("cannot be written by this user; nothing was changed", err)
+            finally:
+                library.chmod(0o755)
+
     def test_prep_names_a_library_folder_it_may_not_read(self):
         with tempfile.TemporaryDirectory() as folder:
             config = make_clip_station(folder)
@@ -314,6 +346,16 @@ class Z26FoldersAndFilesThisUserMayNotUseTests(unittest.TestCase):
                 self.assertIn("the library folder cannot be read by this user", err)
             finally:
                 library.chmod(0o755)
+
+
+class Z33ReportHourTests(unittest.TestCase):
+    def test_a_report_hour_that_is_not_a_whole_hour_of_the_day_is_refused(self):
+        for value in ("24", "99", "9.5"):
+            with self.subTest(value=value), mock.patch.dict(os.environ, {"REPORT_HOUR": value}), \
+                    mock.patch.object(w, "log") as log, mock.patch.object(w, "docker") as docker:
+                self.assertEqual(w.main(["--config", "config.yaml", "--once"]), 2)
+                self.assertIn("REPORT_HOUR must be a whole hour from 0 to 23", log.call_args.args[0])
+                docker.assert_not_called()
 
 
 if __name__ == "__main__":

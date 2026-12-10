@@ -265,6 +265,8 @@ def normalize(source: Path, target: Path, fmt: dict, cut: tuple | None, force: b
         print(f"prep: note: in {source.name} the sound is {sound_s:.1f} s and the picture {picture_s:.1f} s; "
               "the prepared file follows the picture (silence is added, or extra sound dropped)", file=sys.stderr)
     target.parent.mkdir(parents=True, exist_ok=True)
+    if not os.access(target.parent, os.W_OK | os.X_OK):     # before the encode, not after it
+        raise PrepError(f"{target.parent} cannot be written by this user; nothing was changed")
     partial = target.with_name(target.name + ".partial")
     try:
         measured = measure_loudness(source, fmt, cut)

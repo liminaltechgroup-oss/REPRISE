@@ -273,6 +273,10 @@ MUTANTS = [
     ('prep: a master in a closed folder is called missing', P, '        if _closed_folder(source):', '        if False:'),
     ('prep: a file it may not write ends in a traceback', P, '    except (PrepError, ConfigError, OSError) as exc:', '    except (PrepError, ConfigError) as exc:'),
     ('prep: the master is tested with Path.is_file', P, '    if not os.path.isfile(source):', '    if not source.is_file():'),
+    # --- added after the final checks
+    ('a standby clip this user may not read passes the check', S, '    if not os.access(standby, os.R_OK):', '    if False:'),
+    ('prep: encodes before finding the library folder closed', P, '    if not os.access(target.parent, os.W_OK | os.X_OK):', '    if False:'),
+    ('the watchdog accepts a report hour past 23', W, '    if report_hour != int(report_hour) or report_hour > 23:', '    if False:'),
 ]
 
 

@@ -445,7 +445,10 @@ def run(config: Path, once: bool) -> int:
     webhook = os.environ.get("ALERT_WEBHOOK", "")
     interval = _env_number("WATCH_INTERVAL_S", 60)
     grace = _env_number("STALL_GRACE_S", 300)
-    report_hour = int(_env_number("REPORT_HOUR", 9, minimum=0, strict=False))
+    report_hour = _env_number("REPORT_HOUR", 9, minimum=0, strict=False)
+    if report_hour != int(report_hour) or report_hour > 23:
+        raise ConfigError("REPORT_HOUR must be a whole hour from 0 to 23")
+    report_hour = int(report_hour)
     api_key, video_id = os.environ.get("YOUTUBE_API_KEY", ""), os.environ.get("YOUTUBE_VIDEO_ID", "")
     youtube = (lambda: youtube_is_live(api_key, video_id, fetch_json)) if api_key and video_id else None
 

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Episode scheduler for a 24/7 playout stream.
 
-Picks the next episode to air so that:
-  1. no episode repeats inside a cooldown window (hours),
+Picks the next episode to air. While the library is comfortably longer than the cooldown window (see the
+README), it does so that:
+  1. no episode repeats inside the window (hours), apart from the known limits in docs/AUDIT-0.3.md,
   2. episodes sharing a topic are spaced apart when possible,
-  3. the order never settles into a fixed cycle (weighted random draw),
-  4. the stream never stalls (documented fallbacks, never an empty answer).
+  3. the order never settles into a fixed cycle (weighted random draw).
+In every case it answers with an episode, or with a named reason (no readable file, a wrong clock, a
+config mistake), and the engine plays the standby clip meanwhile.
 
 History lives in a SQLite file, so a restart does not reset the cooldown.
 
@@ -896,6 +898,8 @@ def check_station(config_path: Path, now: float | None = None) -> str:
             raise ConfigError(f"standby clip cannot be seen: this user may not enter a folder on the way to "
                               f"{standby} (check the folders' owner and permissions)")
         raise ConfigError(f"standby clip missing: {standby}")
+    if not os.access(standby, os.R_OK):
+        raise ConfigError(f"standby clip cannot be read by this user: {standby} (check its owner and permissions)")
     try:
         history = History(settings.history_path)
         try:

@@ -69,10 +69,10 @@ python3 -m unittest discover -s tests
 With the engine image already built these take about ten minutes; the first `run_demo.sh` builds it
 first (see "What you need").
 
-`bash scripts/dev/all_checks.sh` runs every check in this repository in one go and prints one PASS
+`bash scripts/dev/all_checks.sh` runs every check in this repository but the soak, in one go, and prints one PASS
 or FAIL line per part. It takes about two hours on a fast machine (116 minutes on a 32-core one,
 83 of them the mutation check); `all_checks.sh --quick` leaves the mutation check out (about 20
-minutes). Its Python 3.10 part needs network access.
+minutes). Its Python 3.10 part needs network access. The soak runs on its own: `bash scripts/dev/soak.sh`.
 
 ## Set up a real station
 
@@ -262,7 +262,7 @@ be re-run with the scripts above; docs/AUDIT-0.3.md has the numbers and the comm
 - `run.sh` refuses an empty stream key, a station the engine's container cannot use or cannot read, and a
   second station under the same container name.
 - A damaged library file does not stop the stream.
-- The unit tests pass on Python 3.10 (7 skipped there when run as root), 3.13 and 3.14.
+- The unit tests pass on Python 3.10 and 3.13 (run as an ordinary user) and 3.14.
 
 Not yet proven:
 
