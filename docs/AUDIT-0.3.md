@@ -6,7 +6,7 @@
   REPRISE 0.3 with the code of the last of them and differs from it in names and documents only. REPRISE 0.3.1 adds the fixes of the two documentation audits
   and of the eight re-reads that checked them (section 9); eleven of them change code (Z3, Z15, Z22, Z24 to
   Z26, Z31 to Z33, Z36, Z37).
-- Date: 2026-12-10. Scope: version 0.3.1. The evidence in section 1 was measured on commit @COMMIT@; the
+- Date: 2026-12-10. Scope: version 0.3.1. The evidence in section 1 was measured on commit e17d885; the
   commits after it change documents only.
 - Verdict: seven independent reviewers read this code cold, one after another. They found 15, then 7, then
   10, then 8, then 5, then 4, then 3 defects; from the second round on, most had been introduced by the fixes
@@ -34,25 +34,25 @@
 - The earlier records, docs/AUDIT-0.1.md and docs/AUDIT-0.2.md, are kept as history. Their numbers describe
   those versions, and some of their statements were wrong (R7, R9 below).
 
-## 1. Evidence (all VERIFIED on commit @COMMIT@, 2026-12-10)
+## 1. Evidence (all VERIFIED on commit e17d885, 2026-12-10)
 
 Host: Ubuntu 26.04.1, Python 3.14.4, ffmpeg 8.0.1, Docker 29.1.3. Engine image: Liquidsoap 2.4.6, Python 3.13.5.
 `bash scripts/dev/all_checks.sh` runs every row except the soak and prints these results.
 
 | Check | Result | Re-run |
 |---|---|---|
-| Unit tests, this machine (Python 3.14) | @TESTS@ | `python3 -m unittest discover -s tests` |
-| Unit tests, inside the engine image (Python 3.13) | @IMGTESTS@ | part of `all_checks.sh` |
-| Unit tests, Python 3.10 | @PY310@ | `bash scripts/dev/test_py310.sh` |
-| Fuzz: simulated engine lives | @FUZZ@ | `python3 scripts/dev/fuzz.py` |
-| Mutation check | @MUT@ | `python3 scripts/dev/mutants.py` |
-| Demo stream, overlay on | @DEMO1@ | `bash scripts/dev/run_demo.sh 100 1` |
-| Demo stream, overlay off | @DEMO0@ | `bash scripts/dev/run_demo.sh 100 0` |
-| Resilience | @RESIL@ | `bash scripts/dev/resilience.sh` |
-| Probes | @PROBES@ | `bash scripts/dev/audit_probe.sh` |
-| Live run: real start-up path, real watchdog loop, local receiver and webhook | @LIVE@ | `bash scripts/dev/live_run.sh` |
-| Spell sweep: a spell ended at every one of its picks, two engine models | @SWEEP@ | `python3 scripts/dev/spell_sweep.py` |
-| Soak | @SOAK@ | `bash scripts/dev/soak.sh` |
+| Unit tests, this machine (Python 3.14) | 247 of 247 pass | `python3 -m unittest discover -s tests` |
+| Unit tests, inside the engine image (Python 3.13) | 247 of 247 pass | part of `all_checks.sh` |
+| Unit tests, Python 3.10 | 247 of 247 pass | `bash scripts/dev/test_py310.sh` |
+| Fuzz: simulated engine lives | 600 runs of 400 steps, 0 with a problem | `python3 scripts/dev/fuzz.py` |
+| Mutation check | 250 deliberate defects, 250 caught, 0 survived | `python3 scripts/dev/mutants.py` |
+| Demo stream, overlay on | 12 of 12 checks pass | `bash scripts/dev/run_demo.sh 100 1` |
+| Demo stream, overlay off | 12 of 12 checks pass | `bash scripts/dev/run_demo.sh 100 0` |
+| Resilience | 26 of 26 checks pass across 5 scenarios | `bash scripts/dev/resilience.sh` |
+| Probes | 24 of 24 checks pass across 8 probes | `bash scripts/dev/audit_probe.sh` |
+| Live run: real start-up path, real watchdog loop, local receiver and webhook | 52 of 52 checks pass | `bash scripts/dev/live_run.sh` |
+| Spell sweep: a spell ended at every one of its picks, two engine models | every end point of a 180-minute spell on 3 libraries whose window is 40 to 56 percent of the library, 3 seeds each, both engine orders: at most 1 early airing, never the same episode twice | `python3 scripts/dev/spell_sweep.py` |
+| Soak | 13 of 13 checks pass: 744 s, 42 episodes with a bumper after each, picture and sound 33 ms apart at the end, memory 286 to 382 MiB, CPU 44 percent of one core on average (generated test patterns, a fast 32-core machine) | `bash scripts/dev/soak.sh` |
 
 Earlier versions for comparison: 0.1 had 38 tests and 36 mutants; 0.2 had 91 and 79; the third pass
 (commit b60c198) had 104 and 95; the code the second reviewer read (bcf444e) had 146 and 147; the code

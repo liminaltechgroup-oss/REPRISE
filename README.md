@@ -70,9 +70,9 @@ With the engine image already built these take about ten minutes; the first `run
 first (see "What you need").
 
 `bash scripts/dev/all_checks.sh` runs every row of the evidence table in docs/AUDIT-0.3.md but the soak, and prints one PASS
-or FAIL line per part. It takes about two hours on a fast machine (116 minutes on a 32-core one,
-83 of them the mutation check); `all_checks.sh --quick` leaves the mutation check out (about 20
-minutes). Its Python 3.10 part needs network access. The soak runs on its own: `bash scripts/dev/soak.sh`.
+or FAIL line per part. On a 32-core machine it took 125 minutes, 105 of them the mutation
+check; `all_checks.sh --quick` leaves the mutation check out (20 minutes there). Its Python 3.10
+part needs network access. The soak runs on its own: `bash scripts/dev/soak.sh`.
 
 ## Set up a real station
 
