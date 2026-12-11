@@ -25,7 +25,7 @@ window is too long for the library. In every case:
 - Every rule is in one config file. The scheduler is one Python file with tests.
 
 Status: version 0.3.1. It has been tested on generated clips only, never yet against YouTube or real
-episodes. See "What has been proven, and what has not" at the end, and docs/AUDIT-0.3.md.
+episodes. See "What has been proven, and what has not" at the end, and docs/AUDIT-0.3.md. Known limitations and open items are tracked in issue #1.
 
 ## How it works
 
