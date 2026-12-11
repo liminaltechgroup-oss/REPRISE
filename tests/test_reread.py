@@ -338,6 +338,21 @@ class Z26FoldersAndFilesThisUserMayNotUseTests(unittest.TestCase):
             finally:
                 library.chmod(0o755)
 
+    def test_prep_catalog_reports_a_catalog_it_may_not_write_as_its_own_error(self):
+        """The last-resort handler in prep's main (Z26): an OSError no earlier test turns into a PrepError."""
+        with tempfile.TemporaryDirectory() as folder:
+            config = make_clip_station(folder)
+            make_clip(Path(folder) / "library" / "extra.mp4")
+            catalog = Path(folder) / "catalog.yaml"
+            catalog.chmod(0o444)
+            try:
+                code, _out, err = run_cli(prep, "--config", config, "catalog")
+                self.assertEqual(code, 2)
+                self.assertIn("prep: error:", err)
+                self.assertIn("Permission denied", err)
+            finally:
+                catalog.chmod(0o644)
+
     def test_prep_names_a_library_folder_it_may_not_read(self):
         with tempfile.TemporaryDirectory() as folder:
             config = make_clip_station(folder)

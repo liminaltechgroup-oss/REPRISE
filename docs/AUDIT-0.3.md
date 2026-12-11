@@ -330,6 +330,7 @@ another cold read (section 14).
 | W9 | LOW | A watchdog whose own checks failed every time only wrote to its log. | FIXED: after 3 failures in a row it alerts, repeats hourly, and says when it can check again. |
 | W10 | LOW | The first full run after the second-review fixes left 2 of 167 mutants alive. One showed a real gap: the list of recent airings was kept by id, so a renamed file lost the count rule and the never-twice-in-a-row rule (the time rule still held it). The other showed that only an absolute link was tested for leading outside the station. | FIXED: the list follows the file, with a test decided for every seed instead of by one draw (RenamedFileTests); a relative link is tested too. The run in section 1 is the one after this. |
 | W20 | LOW | While fixing the documentation audits: the README's YouTube row said "one restart, then an alert"; both happen at the third check in which YouTube reports the broadcast not live. | FIXED in the README (Z21). |
+| W21 | LOW | The first evidence run after the last checks left one of 250 mutants alive: with Z37, the only test that reached prep's last-resort error handler stopped earlier, so removing that handler went unnoticed. | FIXED: a test reaches it another way (`prep.py catalog` with a catalog it may not write); the run in section 1 is the one after this. |
 
 ## 11. The third pass (commit b60c198), recorded here because it had no document
 
